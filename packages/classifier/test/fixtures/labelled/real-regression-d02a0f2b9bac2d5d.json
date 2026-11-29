@@ -1,0 +1,22 @@
+{
+  "trueBucket": "real-regression",
+  "harvest": {
+    "condition": "words-off-by-one"
+  },
+  "bundle": {
+    "failureId": "fx-words-off-by-one-0",
+    "testId": "test-config.spec.ts > selecting words mode and an amount renders that many words",
+    "specFile": "test-config.spec.ts",
+    "title": "selecting words mode and an amount renders that many words",
+    "status": "failed",
+    "error": {
+      "message": "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: 25\nReceived: 24\n\nCall Log:\n- Timeout 10000ms exceeded while waiting on the predicate"
+    },
+    "retries": 0,
+    "rerunPassed": false,
+    "consoleErrors": [],
+    "networkFailures": [],
+    "artifacts": {},
+    "createdAt": "2026-11-29T00:00:00.000Z"
+  }
+}

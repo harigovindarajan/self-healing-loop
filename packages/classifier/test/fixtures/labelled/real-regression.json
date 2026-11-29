@@ -1,0 +1,16 @@
+{
+  "trueBucket": "real-regression",
+  "bundle": {
+    "failureId": "fx-reg",
+    "testId": "results.spec.ts > computes accuracy",
+    "specFile": "results.spec.ts",
+    "title": "computes accuracy",
+    "status": "failed",
+    "error": { "message": "expect(received).toBe(expected)\nExpected: \"100%\"\nReceived: \"73%\"" },
+    "retries": 0,
+    "consoleErrors": [],
+    "networkFailures": [],
+    "artifacts": {},
+    "createdAt": "2026-01-01T00:00:00.000Z"
+  }
+}

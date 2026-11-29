@@ -1,0 +1,13 @@
+node_modules/
+.env
+.env.*
+dist/
+build/
+.turbo/
+test-results/
+playwright-report/
+.fault-backup/
+.localpg/
+*.tsbuildinfo
+pnpm-lock.yaml.bak
+shadow/

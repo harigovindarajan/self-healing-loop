@@ -1,0 +1,33 @@
+{
+  "name": "self-healing-loop",
+  "private": true,
+  "license": "MIT",
+  "packageManager": "pnpm@10.33.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "turbo run build",
+    "test": "turbo run test",
+    "migrate": "pnpm --filter @shl/db migrate",
+    "lint:boundaries": "depcruise --config .dependency-cruiser.cjs packages/*/src",
+    "demo:compound": "tsx scripts/demo-compound.ts",
+    "test:scripts": "node --import tsx --test scripts/test/*.test.ts"
+  },
+  "devDependencies": {
+    "@shl/classifier": "workspace:*",
+    "@shl/collector": "workspace:*",
+    "@shl/core": "workspace:*",
+    "@shl/db": "workspace:*",
+    "@shl/harvester": "workspace:*",
+    "@shl/healer": "workspace:*",
+    "@shl/orchestrator": "workspace:*",
+    "@shl/providers": "workspace:*",
+    "@shl/publisher": "workspace:*",
+    "@shl/reviewer": "workspace:*",
+    "dependency-cruiser": "^16.8.0",
+    "tsx": "^4.19.2",
+    "turbo": "^2.3.3",
+    "typescript": "^5.7.2"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "trueBucket": "environment",
+  "bundle": {
+    "failureId": "fx-env",
+    "testId": "results.spec.ts > loads the leaderboard",
+    "specFile": "results.spec.ts",
+    "title": "loads the leaderboard",
+    "status": "failed",
+    "error": { "message": "expect(received).toBeVisible() failed" },
+    "retries": 0,
+    "consoleErrors": ["Failed to load resource: the server responded with a status of 404"],
+    "networkFailures": [{ "url": "http://127.0.0.1:3000/api/leaderboard", "method": "GET", "status": 404 }],
+    "artifacts": {},
+    "createdAt": "2026-01-01T00:00:00.000Z"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "trueBucket": "environment",
+  "harvest": {
+    "condition": "unreachable"
+  },
+  "bundle": {
+    "failureId": "fx-unreachable-3",
+    "testId": "pages.spec.ts > the settings page lists the behavior group and quick restart",
+    "specFile": "pages.spec.ts",
+    "title": "the settings page lists the behavior group and quick restart",
+    "status": "failed",
+    "error": {
+      "message": "Error: page.goto: net::ERR_UNSAFE_PORT at http://127.0.0.1:9/settings\nCall log:\n  - navigating to \"http://127.0.0.1:9/settings\", waiting until \"load\"\n"
+    },
+    "retries": 0,
+    "rerunPassed": false,
+    "consoleErrors": [
+      "Failed to read the 'localStorage' property from 'Window': Access is denied for this document."
+    ],
+    "networkFailures": [
+      {
+        "url": "http://127.0.0.1:9/settings",
+        "method": "GET",
+        "status": null,
+        "failureText": "net::ERR_UNSAFE_PORT"
+      }
+    ],
+    "artifacts": {},
+    "createdAt": "2026-11-29T00:00:00.000Z"
+  }
+}

@@ -1,0 +1,103 @@
+{
+  "config": { "workers": 8 },
+  "suites": [
+    {
+      "title": "typing.spec.ts",
+      "file": "tests/typing.spec.ts",
+      "specs": [
+        {
+          "title": "restarts the test",
+          "file": "tests/typing.spec.ts",
+          "tests": [
+            {
+              "projectName": "chromium",
+              "status": "unexpected",
+              "results": [
+                {
+                  "retry": 0,
+                  "status": "timedOut",
+                  "error": { "message": "\u001b[31mTimeout 5000ms exceeded.\u001b[39m\nwaiting for locator('#restartButton')" },
+                  "attachments": [{ "name": "trace", "path": "test-results/typing-restarts/trace.zip" }]
+                },
+                {
+                  "retry": 1,
+                  "status": "timedOut",
+                  "error": { "message": "Timeout 5000ms exceeded.\nwaiting for locator('#restartButton')" }
+                }
+              ]
+            },
+            {
+              "projectName": "webkit",
+              "status": "expected",
+              "results": [{ "retry": 0, "status": "passed" }]
+            }
+          ]
+        },
+        {
+          "title": "shows wpm after a test",
+          "file": "tests/typing.spec.ts",
+          "tests": [
+            {
+              "projectName": "chromium",
+              "status": "flaky",
+              "results": [
+                { "retry": 0, "status": "failed", "error": { "message": "expect(locator).toBeVisible() failed\nTimeout: 5000ms" } },
+                { "retry": 1, "status": "passed" }
+              ]
+            }
+          ]
+        }
+      ],
+      "suites": [
+        {
+          "title": "results",
+          "specs": [
+            {
+              "title": "wpm is computed from the typed words",
+              "tests": [
+                {
+                  "projectName": "chromium",
+                  "status": "unexpected",
+                  "results": [
+                    {
+                      "retry": 0,
+                      "status": "failed",
+                      "error": { "message": "expect(received).toBe(expected)\n\nExpected: 60\nReceived: 0" }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "title": "skipped on mobile",
+              "tests": [{ "projectName": "chromium", "status": "skipped", "results": [{ "retry": 0, "status": "skipped" }] }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "settings.spec.ts",
+      "file": "tests/settings.spec.ts",
+      "specs": [
+        {
+          "title": "loads saved settings",
+          "file": "tests/settings.spec.ts",
+          "tests": [
+            {
+              "projectName": "chromium",
+              "status": "unexpected",
+              "results": [
+                {
+                  "retry": 0,
+                  "status": "failed",
+                  "error": { "message": "page.goto: net::ERR_CONNECTION_REFUSED at https://monkeytype.com/settings" }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

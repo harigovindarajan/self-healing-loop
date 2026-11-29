@@ -1,0 +1,22 @@
+{
+  "trueBucket": "real-regression",
+  "harvest": {
+    "condition": "title-regression"
+  },
+  "bundle": {
+    "failureId": "fx-title-regression-0",
+    "testId": "smoke.spec.ts > home page loads with the typing test and navigation",
+    "specFile": "smoke.spec.ts",
+    "title": "home page loads with the typing test and navigation",
+    "status": "failed",
+    "error": {
+      "message": "Error: expect(page).toHaveTitle(expected) failed\n\nExpected pattern: /monkeytype/i\nReceived string:  \"Typing Test\"\nTimeout: 10000ms\n\nCall log:\n  - Expect \"toHaveTitle\" with timeout 10000ms\n    24 × unexpected value \"Typing Test\"\n"
+    },
+    "retries": 0,
+    "rerunPassed": false,
+    "consoleErrors": [],
+    "networkFailures": [],
+    "artifacts": {},
+    "createdAt": "2026-11-29T00:00:00.000Z"
+  }
+}

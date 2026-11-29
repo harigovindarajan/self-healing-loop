@@ -1,0 +1,32 @@
+{
+  "trueBucket": "environment",
+  "harvest": {
+    "condition": "words-503"
+  },
+  "bundle": {
+    "failureId": "fx-words-503-2",
+    "testId": "smoke.spec.ts > the cookie consent modal does not block the test",
+    "specFile": "smoke.spec.ts",
+    "title": "the cookie consent modal does not block the test",
+    "status": "failed",
+    "error": {
+      "message": "TimeoutError: locator.waitFor: Timeout 15000ms exceeded.\nCall log:\n  - waiting for locator('#words').locator('.word').first() to be visible\n"
+    },
+    "failedLocator": "#words",
+    "retries": 0,
+    "rerunPassed": false,
+    "consoleErrors": [
+      "503 Service Unavailable",
+      "Could not fetch configuration: undefined"
+    ],
+    "networkFailures": [
+      {
+        "url": "https://monkeytype.com/languages/english.json",
+        "method": "GET",
+        "status": 503
+      }
+    ],
+    "artifacts": {},
+    "createdAt": "2026-11-29T00:00:00.000Z"
+  }
+}

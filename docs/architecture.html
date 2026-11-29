@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>self-healing-loop architecture</title>
+<style>
+  body { margin: 0; background: #FAF9F5; display: flex; justify-content: center; padding: 32px 16px; }
+  svg { width: 100%; max-width: 1280px; height: auto; border: 1.5px solid #D1CFC5; border-radius: 12px; }
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 800" width="1280" height="800" role="img" aria-labelledby="t d">
+  <title id="t">self-healing-loop architecture</title>
+  <desc id="d">A Playwright failure flows through the Collector, which attributes the broken locator segment with a live chain probe; a two-stage Classifier (heuristics, then a local Qwen3.6 model in LM Studio); and a Router. Locator drift goes to the Healer, which tries live-DOM hook renames first (similar values, the sole value the page object doesn't name, or a template remap), then the opencode cloud model, then ARIA/KB-ranked locators, re-running each candidate three times. The Reviewer guardrails and the Publisher follow, opening a draft PR for a human. The live page is read through the suite's own Playwright by three helpers: locator probe, DOM snapshot and ARIA snapshot. Other buckets are quarantined, ticketed or blocked. Every outcome is persisted to a Postgres knowledge base; a weekly Harvester promotes rules back into the classifier and healer. Verified end to end on monkeytype.com: three of three drifts healed and approved, a deleted-element control refused, attribution ten of ten, local GATE 1 twenty-five of twenty-five.</desc>
+  <defs>
+    <style>
+      .serif{font-family:Georgia,'Times New Roman',ui-serif,serif;font-weight:500;fill:#141413}
+      .sans{font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;fill:#3D3D3A}
+      .mono{font-family:'SF Mono',Menlo,Consolas,ui-monospace,monospace;fill:#87867F;letter-spacing:.06em}
+      .card{fill:#FFFFFF;stroke:#D1CFC5;stroke-width:1.5}
+      .flow{fill:none;stroke:#87867F;stroke-width:1.6}
+      .heal{fill:none;stroke:#D97757;stroke-width:2.4}
+      .loop{fill:none;stroke:#788C5D;stroke-width:2.2;stroke-dasharray:7 6}
+      .live{fill:none;stroke:#4A6FA5;stroke-width:1.8;stroke-dasharray:3 4}
+    </style>
+    <marker id="a-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#87867F"/></marker>
+    <marker id="a-clay" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#D97757"/></marker>
+    <marker id="a-olive" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#788C5D"/></marker>
+    <marker id="a-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4A6FA5"/></marker>
+    <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#E3DACC"/></pattern>
+    <g id="new">
+      <rect width="34" height="15" rx="7.5" fill="#D97757"/>
+      <text x="17" y="11" text-anchor="middle" font-family="'SF Mono',Menlo,Consolas,ui-monospace,monospace" font-size="8.5" letter-spacing=".08em" fill="#FFFFFF">NEW</text>
+    </g>
+  </defs>
+
+  <!-- ground -->
+  <rect width="1280" height="800" fill="#FAF9F5"/>
+  <rect width="1280" height="800" fill="url(#dots)" opacity=".7"/>
+
+  <!-- title -->
+  <text x="40" y="58" class="serif" font-size="30" letter-spacing="-.3">self-healing-loop</text>
+  <text x="40" y="84" class="mono" font-size="12">PLAYWRIGHT FAILURE  →  ATTRIBUTED  →  CLASSIFIED  →  REPAIRED AS A DRAFT PR</text>
+
+  <!-- orchestrator frame -->
+  <rect x="220" y="112" width="890" height="430" rx="20" fill="#FFFFFF" fill-opacity=".55" stroke="#D1CFC5" stroke-width="1.5" stroke-dasharray="5 5"/>
+  <text x="246" y="142" class="mono" font-size="11">ORCHESTRATOR · FSM</text>
+  <g transform="translate(872 124)">
+    <rect width="114" height="26" rx="13" fill="#F6E4DC"/>
+    <circle cx="16" cy="13" r="4" fill="#B04A3F"/>
+    <text x="28" y="17.5" class="mono" font-size="10">KILL SWITCH</text>
+  </g>
+  <g transform="translate(994 124)">
+    <rect width="100" height="26" rx="13" fill="#F0EEE6"/>
+    <rect x="11" y="9" width="12" height="8" rx="2" fill="none" stroke="#87867F" stroke-width="1.5"/>
+    <text x="29" y="17.5" class="mono" font-size="10">TOKEN CAP</text>
+  </g>
+
+  <!-- external suite -->
+  <g>
+    <rect x="52" y="188" width="144" height="92" rx="10" fill="#F0EEE6" stroke="#D1CFC5" stroke-width="1.5"/>
+    <rect x="44" y="180" width="144" height="92" rx="10" class="card"/>
+    <rect x="60" y="198" width="34" height="5" rx="2.5" fill="#D1CFC5"/>
+    <rect x="60" y="208" width="58" height="5" rx="2.5" fill="#E3DACC"/>
+    <rect x="60" y="218" width="46" height="5" rx="2.5" fill="#B04A3F" fill-opacity=".55"/>
+    <text x="60" y="248" class="serif" font-size="15.5">Playwright suite</text>
+    <text x="60" y="264" class="mono" font-size="10">RESULTS.JSON</text>
+  </g>
+  <path d="M188 230 H246" class="flow" marker-end="url(#a-gray)"/>
+
+  <!-- live page (read through the suite's own Playwright) -->
+  <path d="M116 272 V318" class="flow" marker-end="url(#a-gray)"/>
+  <rect x="36" y="322" width="164" height="156" rx="12" fill="#FFFFFF" stroke="#4A6FA5" stroke-width="1.5"/>
+  <use href="#new" x="156" y="314"/>
+  <text x="52" y="348" class="serif" font-size="16">Live page</text>
+  <text x="52" y="364" class="mono" font-size="9">SUITE'S PLAYWRIGHT</text>
+  <g class="sans" font-size="12" style="fill:#2F4F7A">
+    <circle cx="57" cy="386" r="3" fill="#4A6FA5"/><text x="66" y="390">locator probe</text>
+    <circle cx="57" cy="406" r="3" fill="#4A6FA5"/><text x="66" y="410">DOM hook snapshot</text>
+    <circle cx="57" cy="426" r="3" fill="#4A6FA5"/><text x="66" y="430">ARIA snapshot</text>
+  </g>
+  <text x="52" y="458" class="mono" font-size="8.5">SHL_PAGE_INIT HOOK</text>
+
+  <!-- collector + attribution -->
+  <rect x="250" y="178" width="132" height="104" rx="12" class="card"/>
+  <text x="316" y="204" text-anchor="middle" class="serif" font-size="17">Collector</text>
+  <text x="316" y="221" text-anchor="middle" class="mono" font-size="9.5">FAILURE BUNDLE</text>
+  <rect x="262" y="234" width="108" height="34" rx="8" fill="#E6EDF6" stroke="#4A6FA5" stroke-width="1.2"/>
+  <text x="316" y="249" text-anchor="middle" class="sans" font-size="11.5" style="fill:#2F4F7A">chain probe</text>
+  <text x="316" y="261" text-anchor="middle" class="mono" font-size="8" style="fill:#4A6FA5">WHICH SEGMENT BROKE</text>
+  <use href="#new" x="344" y="226"/>
+  <path d="M200 350 H316 V286" class="live" marker-end="url(#a-blue)"/>
+  <path d="M382 230 H406" class="flow" marker-end="url(#a-gray)"/>
+
+  <!-- classifier -->
+  <rect x="410" y="166" width="210" height="128" rx="12" class="card"/>
+  <text x="426" y="192" class="serif" font-size="17">Classifier</text>
+  <text x="604" y="192" text-anchor="end" class="mono" font-size="9.5">5 BUCKETS</text>
+  <rect x="424" y="205" width="182" height="32" rx="8" fill="#F0EEE6"/>
+  <text x="438" y="225.5" class="mono" font-size="10" style="fill:#3D3D3A">1</text>
+  <text x="456" y="225.5" class="sans" font-size="13">heuristics</text>
+  <text x="594" y="225.5" text-anchor="end" class="mono" font-size="9.5">≥ 0.85 DONE</text>
+  <rect x="424" y="245" width="182" height="38" rx="8" fill="#E2EFEC" stroke="#4E8F87" stroke-width="1.2"/>
+  <text x="438" y="263" class="mono" font-size="10" style="fill:#4E8F87">2</text>
+  <text x="456" y="263" class="sans" font-size="13" style="fill:#2F6560">local model</text>
+  <text x="594" y="263" text-anchor="end" class="mono" font-size="9.5" style="fill:#4E8F87">LM STUDIO</text>
+  <text x="456" y="276" class="mono" font-size="8.5" style="fill:#4E8F87">QWEN3.6 35B-A3B · ~0.7 S</text>
+  <path d="M620 230 H651" class="flow" marker-end="url(#a-gray)"/>
+
+  <!-- router -->
+  <path d="M705 180 L755 230 L705 280 L655 230 Z" class="card"/>
+  <text x="705" y="235" text-anchor="middle" class="serif" font-size="16">Router</text>
+
+  <!-- lanes -->
+  <g class="mono" font-size="9.5">
+    <path d="M755 230 C778 230 778 180 798 180" class="flow" marker-end="url(#a-gray)"/>
+    <path d="M755 230 C778 230 778 220 798 220" class="flow" marker-end="url(#a-gray)"/>
+    <path d="M755 230 C778 230 778 260 798 260" class="flow" marker-end="url(#a-gray)"/>
+    <path d="M755 230 C778 230 778 300 798 300" class="heal" marker-end="url(#a-clay)"/>
+
+    <rect x="800" y="166" width="130" height="28" rx="14" fill="#FFFFFF" stroke="#B04A3F" stroke-width="1.5"/>
+    <text x="865" y="184.5" text-anchor="middle" class="sans" font-size="13" style="fill:#B04A3F">Block</text>
+    <text x="946" y="184" class="mono" font-size="9.5">REAL REGRESSION</text>
+
+    <rect x="800" y="206" width="130" height="28" rx="14" class="card"/>
+    <text x="865" y="224.5" text-anchor="middle" class="sans" font-size="13">Ticket</text>
+    <text x="946" y="224" class="mono" font-size="9.5">ENVIRONMENT · DATA</text>
+
+    <rect x="800" y="246" width="130" height="28" rx="14" class="card"/>
+    <text x="865" y="264.5" text-anchor="middle" class="sans" font-size="13">Quarantine</text>
+    <text x="946" y="264" class="mono" font-size="9.5">TIMING FLAKE</text>
+
+    <rect x="800" y="286" width="130" height="28" rx="14" fill="#D97757"/>
+    <text x="865" y="304.5" text-anchor="middle" class="sans" font-size="13" font-weight="600" style="fill:#FFFFFF">Heal</text>
+    <text x="946" y="304" class="mono" font-size="9.5" style="fill:#D97757">LOCATOR DRIFT</text>
+  </g>
+
+  <!-- heal path -->
+  <path d="M865 314 V334 H540 V348" class="heal" marker-end="url(#a-clay)"/>
+
+  <!-- healer: three candidate sources, tried in order -->
+  <rect x="430" y="352" width="220" height="164" rx="12" class="card"/>
+  <text x="446" y="378" class="serif" font-size="17">Healer</text>
+  <text x="634" y="378" text-anchor="end" class="mono" font-size="9.5">POM ONLY</text>
+
+  <rect x="444" y="390" width="192" height="38" rx="8" fill="#E6EDF6" stroke="#4A6FA5" stroke-width="1.2"/>
+  <text x="456" y="406" class="mono" font-size="10" style="fill:#4A6FA5">1</text>
+  <text x="472" y="406" class="sans" font-size="12.5" style="fill:#2F4F7A">live DOM hook rename</text>
+  <text x="472" y="420" class="mono" font-size="8" style="fill:#4A6FA5">SIMILAR · UNNAMED · TEMPLATE</text>
+  <use href="#new" x="610" y="382"/>
+
+  <rect x="444" y="434" width="192" height="28" rx="8" fill="#EFE8F3" stroke="#8A6A9C" stroke-width="1.2"/>
+  <text x="456" y="452.5" class="mono" font-size="10" style="fill:#8A6A9C">2</text>
+  <text x="472" y="452.5" class="sans" font-size="12.5" style="fill:#6A4C7C">opencode · cloud</text>
+
+  <rect x="444" y="468" width="192" height="28" rx="8" fill="#F0EEE6"/>
+  <text x="456" y="486.5" class="mono" font-size="10" style="fill:#3D3D3A">3</text>
+  <text x="472" y="486.5" class="sans" font-size="12.5">ARIA / KB ranked</text>
+
+  <text x="446" y="510" class="mono" font-size="8.5">≤3 TRIES · 3× RERUN · MUST GO GREEN</text>
+
+  <path d="M200 440 H426" class="live" marker-end="url(#a-blue)"/>
+  <text x="214" y="432" class="mono" font-size="8.5" style="fill:#4A6FA5">DOM + ARIA EVIDENCE</text>
+
+  <path d="M650 434 H686" class="heal" marker-end="url(#a-clay)"/>
+
+  <rect x="690" y="389" width="170" height="90" rx="12" class="card"/>
+  <text x="706" y="416" class="serif" font-size="17">Reviewer</text>
+  <g transform="translate(706 433)">
+    <path d="M10 0 L20 4 V12 C20 19 15 23 10 25 C5 23 0 19 0 12 V4 Z" fill="#EEF1E8" stroke="#788C5D" stroke-width="1.4"/>
+    <path d="M5.5 12.5 L9 16 L15 9" fill="none" stroke="#788C5D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="736" y="444" class="mono" font-size="9.5">8 GUARDRAILS</text>
+  <text x="736" y="458" class="mono" font-size="9.5">NO WEAKER ASSERTS</text>
+
+  <path d="M860 434 H896" class="heal" marker-end="url(#a-clay)"/>
+
+  <rect x="900" y="389" width="170" height="90" rx="12" class="card"/>
+  <text x="916" y="416" class="serif" font-size="17">Publisher</text>
+  <g transform="translate(916 433)">
+    <circle cx="5" cy="4" r="4" fill="none" stroke="#87867F" stroke-width="1.5"/>
+    <circle cx="5" cy="22" r="4" fill="none" stroke="#87867F" stroke-width="1.5"/>
+    <circle cx="19" cy="22" r="4" fill="none" stroke="#87867F" stroke-width="1.5"/>
+    <path d="M5 8 V18 M19 18 V12 C19 8 16 6 11 6" fill="none" stroke="#87867F" stroke-width="1.5"/>
+  </g>
+  <text x="946" y="451" class="mono" font-size="9.5">DRAFT ONLY</text>
+
+  <!-- draft PR (outside the loop) -->
+  <path d="M1070 434 H1136" class="heal" marker-end="url(#a-clay)"/>
+  <rect x="1140" y="393" width="112" height="82" rx="12" fill="#FFFFFF" stroke="#D97757" stroke-width="1.8"/>
+  <circle cx="1196" cy="415" r="8" fill="#E3DACC"/>
+  <path d="M1182 437 C1182 427 1210 427 1210 437" fill="#E3DACC"/>
+  <text x="1196" y="456" text-anchor="middle" class="serif" font-size="15">Draft PR</text>
+  <text x="1196" y="469" text-anchor="middle" class="mono" font-size="8.5">HUMAN MERGES</text>
+
+  <!-- persist -->
+  <path d="M760 542 V588" class="flow" marker-end="url(#a-gray)"/>
+  <text x="772" y="570" class="mono" font-size="9.5">PERSIST + PROVENANCE</text>
+
+  <!-- knowledge base -->
+  <g>
+    <path d="M660 606 V660 A100 16 0 0 0 860 660 V606" fill="#FFFFFF" stroke="#D1CFC5" stroke-width="1.5"/>
+    <ellipse cx="760" cy="606" rx="100" ry="16" fill="#F0EEE6" stroke="#D1CFC5" stroke-width="1.5"/>
+    <text x="760" y="641" text-anchor="middle" class="serif" font-size="17">Knowledge base</text>
+    <text x="760" y="660" text-anchor="middle" class="mono" font-size="9.5">POSTGRES · APPEND-ONLY</text>
+  </g>
+
+  <!-- harvester -->
+  <path d="M862 638 H936" class="loop" marker-start="url(#a-olive)" marker-end="url(#a-olive)"/>
+  <rect x="940" y="600" width="180" height="78" rx="12" class="card"/>
+  <g transform="translate(958 620)">
+    <circle cx="10" cy="10" r="10" fill="#EEF1E8"/>
+    <path d="M10 4 V10 L14 13" fill="none" stroke="#788C5D" stroke-width="1.6" stroke-linecap="round"/>
+  </g>
+  <text x="988" y="635" class="serif" font-size="17">Harvester</text>
+  <text x="958" y="660" class="mono" font-size="9.5">WEEKLY · PROMOTES RULES</text>
+
+  <!-- compounding loop back into classifier + healer -->
+  <path d="M658 636 C470 636 400 600 400 540 V330 C400 305 412 294 440 294" class="loop" marker-end="url(#a-olive)"/>
+  <path d="M400 474 H426" class="loop" marker-end="url(#a-olive)"/>
+  <text x="60" y="574" class="serif" font-size="20" style="fill:#5E7046">Compounding loop</text>
+  <text x="60" y="598" class="sans" font-size="13.5">Every heal teaches the KB.</text>
+  <text x="60" y="617" class="sans" font-size="13.5">Promoted rules skip the model,</text>
+  <text x="60" y="636" class="sans" font-size="13.5">so cost per heal trends down.</text>
+
+  <!-- end-to-end verification -->
+  <rect x="40" y="700" width="1200" height="46" rx="12" fill="#EEF1E8" stroke="#788C5D" stroke-width="1.4"/>
+  <use href="#new" x="1196" y="692"/>
+  <text x="60" y="728" class="mono" font-size="10" style="fill:#5E7046">VERIFIED E2E · LIVE MONKEYTYPE.COM</text>
+  <text x="330" y="728" class="sans" font-size="13" style="fill:#3D3D3A"><tspan font-weight="600">3/3</tspan> drifts healed + approved  ·  <tspan font-weight="600">1/1</tspan> deleted element refused  ·  attribution <tspan font-weight="600">10/10</tspan>  ·  local GATE 1 <tspan font-weight="600">25/25</tspan></text>
+
+  <!-- legend -->
+  <g transform="translate(40 776)" class="mono" font-size="10">
+    <circle cx="6" cy="0" r="5" fill="#4E8F87"/><text x="18" y="3.5">LOCAL MODEL</text>
+    <circle cx="140" cy="0" r="5" fill="#8A6A9C"/><text x="152" y="3.5">CLOUD MODEL</text>
+    <circle cx="274" cy="0" r="5" fill="#4A6FA5"/><text x="286" y="3.5">LIVE PAGE</text>
+    <circle cx="386" cy="0" r="5" fill="#D97757"/><text x="398" y="3.5">HEAL PATH</text>
+    <circle cx="502" cy="0" r="5" fill="#788C5D"/><text x="514" y="3.5">LEARNING</text>
+    <circle cx="612" cy="0" r="5" fill="#B04A3F"/><text x="624" y="3.5">NEVER HEALED</text>
+  </g>
+  <text x="1240" y="779" text-anchor="end" class="mono" font-size="10">EVERY FIX IS A DRAFT · NEVER AUTO-MERGED</text>
+</svg>
+
+</body>
+</html>

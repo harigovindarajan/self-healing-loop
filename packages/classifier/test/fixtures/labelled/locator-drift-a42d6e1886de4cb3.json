@@ -1,0 +1,23 @@
+{
+  "trueBucket": "locator-drift",
+  "harvest": {
+    "condition": "drift-test-config-bar"
+  },
+  "bundle": {
+    "failureId": "fx-drift-test-config-bar-4",
+    "testId": "typing-test.spec.ts > the restart button resets the test back to the start",
+    "specFile": "typing-test.spec.ts",
+    "title": "the restart button resets the test back to the start",
+    "status": "failed",
+    "error": {
+      "message": "TimeoutError: locator.click: Timeout 15000ms exceeded.\nCall log:\n  - waiting for locator('[data-ui-element=\"testConfig\"]').getByRole('button').filter({ hasText: /^words$/ })\n"
+    },
+    "failedLocator": "[data-ui-element=\"testConfig\"]",
+    "retries": 0,
+    "rerunPassed": false,
+    "consoleErrors": [],
+    "networkFailures": [],
+    "artifacts": {},
+    "createdAt": "2026-11-29T00:00:00.000Z"
+  }
+}

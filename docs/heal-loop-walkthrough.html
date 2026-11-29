@@ -1,0 +1,579 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Heal Loop Walkthrough</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one working bench. Scenario rail on top, the loop drawn as a live circuit, then the
+   current stage's evidence beside a running trace, then the compounding chart. Light-only by choice. */
+:root{
+  --paper:#F7F6F1; --card:#FFFFFF; --ink:#1B1B19; --text:#3B3B37; --muted:#7E7D76; --rule:#DAD8CF; --wash:#EFEDE5;
+  --clay:#C9623F; --clay-wash:#F8E6DE;
+  --olive:#5E7A3C; --olive-wash:#E8EEDD;
+  --blue:#3563A8; --blue-wash:#E3EAF5;
+  --plum:#7A4E9A; --plum-wash:#EFE7F5;
+  --teal:#2E7D72; --teal-wash:#DFEFEB;
+  --red:#B3362B; --red-wash:#F6E0DD;
+  --amber:#A86F12; --amber-wash:#F6ECD8;
+  --display:"Newsreader",Georgia,"Times New Roman",serif;
+  --sans:"IBM Plex Sans",-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:"IBM Plex Mono","SF Mono",Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.55}
+.wrap{max-width:1180px;margin:0 auto;padding-block:36px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:28px}
+header{display:grid;gap:6px}
+.eyebrow{font-family:var(--mono);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+h1{font-family:var(--display);font-weight:600;color:var(--ink);font-size:clamp(30px,4.4vw,44px);line-height:1.08;margin:0;text-wrap:balance;letter-spacing:-.01em}
+.lede{margin:0;max-width:68ch;color:var(--text)}
+h2{font-family:var(--display);font-weight:600;color:var(--ink);font-size:23px;margin:0;text-wrap:balance}
+code,.mono{font-family:var(--mono);font-size:.86em}
+code{background:var(--wash);padding:1px 5px;border-radius:4px;color:var(--ink);overflow-wrap:anywhere}
+
+/* scenario rail */
+.rail{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.scn{all:unset;cursor:pointer;display:grid;gap:4px;padding:12px 14px;border:1.5px solid var(--rule);border-radius:10px;background:var(--card);transition:border-color .15s,background .15s}
+.scn:hover{border-color:var(--muted)}
+.scn:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.scn[aria-pressed="true"]{border-color:var(--ink);background:var(--card);box-shadow:0 0 0 1px var(--ink) inset}
+.scn .tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;display:flex;gap:6px;align-items:center;color:var(--muted)}
+.scn .dot{width:8px;height:8px;border-radius:50%;flex:none}
+.scn b{color:var(--ink);font-weight:600;font-size:14.5px}
+.scn span.sub{font-size:13px;color:var(--muted);line-height:1.4}
+
+/* control bar */
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{all:unset;cursor:pointer;font-family:var(--sans);font-weight:500;font-size:14px;padding:8px 16px;border-radius:8px;border:1.5px solid var(--rule);background:var(--card);color:var(--ink);display:inline-flex;gap:8px;align-items:center}
+.btn:hover{border-color:var(--muted)}
+.btn:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.btn.primary{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.spacer{flex:1}
+.toggle{display:inline-flex;gap:8px;align-items:center;font-size:13.5px;cursor:pointer;user-select:none}
+.toggle input{accent-color:var(--red);width:16px;height:16px}
+.speed{display:inline-flex;gap:6px;align-items:center;font-size:13px;color:var(--muted)}
+.speed select{font:inherit;padding:4px 6px;border-radius:6px;border:1px solid var(--rule);background:var(--card);color:var(--ink)}
+
+/* circuit */
+.board{background:var(--card);border:1.5px solid var(--rule);border-radius:14px;overflow:hidden}
+.board-head{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--rule)}
+.fsm{display:flex;flex-wrap:wrap;gap:6px}
+.st{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;padding:3px 8px;border-radius:999px;border:1px solid var(--rule);color:var(--muted);background:var(--card)}
+.st.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.st.done{background:var(--wash);color:var(--text)}
+.st.term-bad.on{background:var(--red);border-color:var(--red)}
+.st.term-warn.on{background:var(--amber);border-color:var(--amber)}
+.meters{display:flex;gap:14px;font-family:var(--mono);font-size:11.5px;color:var(--muted);margin-left:auto}
+.meters b{color:var(--ink);font-weight:500}
+.svgbox{overflow-x:auto}
+svg.loop{display:block;width:100%;min-width:760px;height:auto}
+.node rect,.node path.shape{fill:var(--card);stroke:var(--rule);stroke-width:1.5;transition:fill .25s,stroke .25s}
+.node text{font-family:var(--sans);fill:var(--ink)}
+.node .t{font-family:var(--display);font-weight:600;font-size:17px}
+.node .s{font-family:var(--mono);font-size:9.5px;letter-spacing:.07em;fill:var(--muted)}
+.node.lane .t{font-family:var(--sans);font-weight:500;font-size:13.5px}
+.node.active rect,.node.active path.shape{stroke:var(--ink);stroke-width:2.4}
+.node.visited rect,.node.visited path.shape{fill:var(--wash)}
+.node.active.k-heal rect{fill:var(--clay-wash);stroke:var(--clay)}
+.node.active.k-live rect{fill:var(--blue-wash);stroke:var(--blue)}
+.node.active.k-learn rect,.node.active.k-learn path.shape{fill:var(--olive-wash);stroke:var(--olive)}
+.node.active.k-bad rect{fill:var(--red-wash);stroke:var(--red)}
+.node.active.k-warn rect{fill:var(--amber-wash);stroke:var(--amber)}
+.edge{fill:none;stroke:var(--rule);stroke-width:1.6;transition:stroke .25s}
+.edge.live{stroke-dasharray:4 4}
+.edge.learn{stroke-dasharray:7 6}
+.edge.lit{stroke:var(--ink);stroke-width:2.2}
+.edge.lit.heal{stroke:var(--clay)}
+.edge.lit.live{stroke:var(--blue)}
+.edge.lit.learn{stroke:var(--olive)}
+.edge.lit.bad{stroke:var(--red)}
+.pulse{fill:var(--ink)}
+.frame-lbl{font-family:var(--mono);font-size:10px;letter-spacing:.1em;fill:var(--muted)}
+.killed .node:not(.active){opacity:.35}
+
+/* evidence + trace */
+.pair{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:860px){.pair{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1.5px solid var(--rule);border-radius:14px;padding:18px 20px;display:grid;gap:12px;min-width:0}
+.panel .head{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.chip{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;padding:2px 8px;border-radius:999px;background:var(--wash);color:var(--text)}
+.chip.heal{background:var(--clay-wash);color:var(--clay)}
+.chip.live{background:var(--blue-wash);color:var(--blue)}
+.chip.learn{background:var(--olive-wash);color:var(--olive)}
+.chip.bad{background:var(--red-wash);color:var(--red)}
+.chip.warn{background:var(--amber-wash);color:var(--amber)}
+.chip.local{background:var(--teal-wash);color:var(--teal)}
+.chip.cloud{background:var(--plum-wash);color:var(--plum)}
+.evidence{display:grid;gap:10px;min-width:0}
+.evidence p{margin:0;max-width:66ch}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+th{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:left;font-weight:500;padding:6px 10px 6px 0;border-bottom:1px solid var(--rule)}
+td{padding:7px 10px 7px 0;border-bottom:1px solid var(--wash);vertical-align:top}
+td.ok{color:var(--olive);font-weight:600}
+td.no{color:var(--red);font-weight:600}
+td.na{color:var(--muted)}
+pre.err{margin:0;padding:10px 12px;background:var(--wash);border-radius:8px;font-family:var(--mono);font-size:12px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink)}
+.diff{margin:0;padding:10px 12px;background:#FBFAF7;border:1px solid var(--rule);border-radius:8px;font-family:var(--mono);font-size:12px;line-height:1.6;overflow-x:auto;white-space:pre}
+.diff .m{color:var(--red);background:var(--red-wash);display:block}
+.diff .p{color:var(--olive);background:var(--olive-wash);display:block}
+.diff .c{color:var(--muted);display:block}
+.empty{color:var(--muted);font-size:14px}
+
+.trace{list-style:none;margin:0;padding:0;display:grid;gap:0;max-height:440px;overflow-y:auto;font-size:13px}
+.trace li{display:grid;grid-template-columns:28px 1fr;gap:8px;padding:7px 0;border-bottom:1px solid var(--wash)}
+.trace li .n{font-family:var(--mono);font-size:11px;color:var(--muted);padding-top:2px}
+.trace li.cur{color:var(--ink)}
+.trace li.cur .n{color:var(--ink);font-weight:600}
+.trace .stage{font-family:var(--mono);font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);display:block}
+
+.outcome{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:10px;background:var(--wash);font-size:14px}
+.outcome b{color:var(--ink)}
+.outcome.good{background:var(--olive-wash)}
+.outcome.bad{background:var(--red-wash)}
+.outcome.warn{background:var(--amber-wash)}
+
+/* compounding */
+.comp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:24px;align-items:center}
+@media (max-width:860px){.comp{grid-template-columns:1fr}}
+.comp p{margin:0 0 10px;max-width:60ch}
+.slider{display:grid;gap:6px;font-size:13.5px}
+.slider input{width:100%;accent-color:var(--olive)}
+.totals{display:flex;gap:22px;flex-wrap:wrap;margin-top:10px}
+.totals div{display:grid}
+.totals b{font-family:var(--display);font-size:28px;color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums;line-height:1.1}
+.totals span{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+svg.chart{width:100%;height:auto;display:block}
+.chart text{font-family:var(--mono);font-size:10px;fill:var(--muted)}
+.foot{font-size:12.5px;color:var(--muted)}
+.results{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:10px}
+.results div{display:grid}
+.results b{font-family:var(--display);font-size:26px;color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums;line-height:1.1}
+.results span{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.explain{margin-top:14px;background:var(--card);border:1.5px solid var(--rule);border-radius:12px;padding:16px 20px;display:grid;gap:8px;max-width:860px}
+.explain h2{font-size:19px}
+.explain p{margin:0;max-width:72ch}
+.explain a{color:var(--blue)}
+.explain summary{cursor:pointer;font-weight:600;color:var(--ink);font-size:14px}
+.explain dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 16px;margin:10px 0 0;font-size:14px}
+.explain dt{font-weight:600;color:var(--ink)}
+.explain dd{margin:0}
+@media (max-width:600px){.explain dl{grid-template-columns:1fr}.explain dd{margin-bottom:6px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">self-healing-loop · Playwright suite on monkeytype.com</div>
+    <h1>Follow one failure through the heal loop</h1>
+    <p class="lede">Pick a failure and press Play. Each stage lights up as the failure moves through it, and the panel below shows what that stage saw and decided. Every case is a real run from 29 November 2026: the error text, probe counts, candidates, diffs and reviewer verdicts are copied from the loop's own output. Two are injected drifts from the heal bench, two are drifts monkeytype.com made itself, one is a deletion the loop must refuse, and four are harvested GATE 1 failures from the other buckets. Only locator drift reaches the Healer, and every fix waits for a person to merge it.</p>
+    <div class="results" aria-label="Results">
+      <div><b>10/10</b><span>drifts healed + approved</span></div>
+      <div><b>4/4</b><span>deletions refused</span></div>
+      <div><b>27/27</b><span>broken locator attributed</span></div>
+      <div><b>2/2</b><span>live-site failures healed</span></div>
+      <div><b>47</b><span>GATE 1 fixtures · every bucket 1.00</span></div>
+    </div>
+    <section class="explain" aria-label="What am I looking at?">
+      <h2>What am I looking at?</h2>
+      <p>When an automated test fails, this loop works out <em>why</em>, and fixes it only when the website renamed or moved something. A real bug is never "fixed" away; it is passed to a person. Each card below is one real failure. Press <b>Play</b> to watch it travel through the diagram: the panel underneath explains, step by step, what the loop saw and what it decided.</p>
+      <p>New to the terms? Read the plain-English guide, <a href="https://github.com/harigovindarajan/self-healing-loop/blob/main/docs/how-it-works.md">How the self-healing loop works</a>, or open the glossary below.</p>
+      <details>
+        <summary>Glossary</summary>
+        <dl>
+          <dt>Locator</dt><dd>How a test finds something on a page, like an address: "the button named Restart Test".</dd>
+          <dt>Drift</dt><dd>The site renamed or moved something, so a locator stops finding it, but the site still works. The only kind of failure the loop fixes.</dd>
+          <dt>Heuristics</dt><dd>Rules of thumb: fast, fixed checks that need no AI, such as "it passed when run again, so it was a timing flake".</dd>
+          <dt>Confidence score</dt><dd>How sure the loop is, from 0 to 1. At 0.85 or above a rule decides on its own; below that, an AI model or a person is asked.</dd>
+          <dt>Flake</dt><dd>A test that fails once and passes on retry, usually because something was slow.</dd>
+          <dt>Regression</dt><dd>The product itself is broken. The loop blocks the build and never changes the test.</dd>
+          <dt>POM</dt><dd>Page object model: the files that hold a suite's locators in one place. The only files the loop may edit.</dd>
+          <dt>Trace</dt><dd>Playwright's recording of a test run, with a snapshot of the page at every step. The loop reads the page from it exactly as the test saw it.</dd>
+          <dt>Probe</dt><dd>A check of which part of a long locator stopped matching, so the right part gets fixed.</dd>
+          <dt>Guardrail</dt><dd>One of the reviewer's fixed safety rules, such as "never weaken a check" and "a person approves every change".</dd>
+          <dt>Draft PR</dt><dd>A proposed change waiting for a person to approve it. Nothing changes until they do.</dd>
+          <dt>Knowledge base · Harvester</dt><dd>The loop's permanent memory, and the weekly job that turns fixes that keep working into free rules.</dd>
+          <dt>Negative control</dt><dd>A test case where the right answer is to do nothing: here, an element that was really deleted.</dd>
+          <dt>GATE 1</dt><dd>The accuracy check the sorting step must pass before the loop is trusted to act.</dd>
+        </dl>
+      </details>
+    </section>
+  </header>
+
+  <section aria-label="Choose a failure" style="display:grid;gap:12px">
+    <div class="rail" id="rail"></div>
+    <div class="controls">
+      <button class="btn primary" id="play" type="button">▶ Play</button>
+      <button class="btn" id="step" type="button">Step ›</button>
+      <button class="btn" id="reset" type="button">Reset</button>
+      <label class="speed" for="speedSel">Speed
+        <select id="speedSel"><option value="0.6">Slow</option><option value="1" selected>Normal</option><option value="1.8">Fast</option></select>
+      </label>
+      <span class="spacer"></span>
+      <label class="toggle" for="kill"><input type="checkbox" id="kill"> Kill switch on (<code>PLAYWRIGHT_AGENTS_DISABLE</code>)</label>
+    </div>
+  </section>
+
+  <section class="board" aria-label="The loop">
+    <div class="board-head">
+      <div class="fsm" id="fsm"></div>
+      <div class="meters"><span>local calls <b id="mLocal">0</b></span><span>cloud calls <b id="mCloud">0</b></span><span>files written <b id="mFiles">0</b></span></div>
+    </div>
+    <div class="svgbox"><svg class="loop" id="loop" viewBox="0 0 1100 460" role="img" aria-label="Loop diagram: Playwright suite, Collector, Classifier, Router, four lanes, Healer, Reviewer, Publisher, draft PR, knowledge base and Harvester, with the failing page from the trace feeding evidence."></svg></div>
+  </section>
+
+  <section class="pair">
+    <div class="panel" aria-live="polite">
+      <div class="head"><h2 id="evTitle">Ready</h2><span class="chip" id="evChip">—</span></div>
+      <div class="evidence" id="evBody"><p class="empty">Choose a failure above and press Play, or use Step to go one stage at a time.</p></div>
+    </div>
+    <div class="panel">
+      <div class="head"><h2>Trace</h2><span class="chip" id="traceCount">0 steps</span></div>
+      <ol class="trace" id="trace"></ol>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="head"><h2>Why it gets cheaper</h2><span class="chip learn">compounding loop</span></div>
+    <div class="comp">
+      <div>
+        <p>Every outcome is written to the append-only knowledge base. Once a week the Harvester promotes fixes that keep working into heuristic rules. After that, the same kind of failure is classified without a model call, and the healer ranks the proven fix first.</p>
+        <p class="foot">Numbers from <code>pnpm demo:compound</code>: one locator-drift class replayed 20 times through the real <code>classifyStage2</code>, 600 tokens per model call.</p>
+        <div class="slider">
+          <label for="promo">Harvester promotes after occurrence <b id="promoVal">6</b></label>
+          <input type="range" id="promo" min="1" max="20" value="6">
+        </div>
+        <div class="totals">
+          <div><b id="tCalls">6</b><span>model calls of 20</span></div>
+          <div><b id="tTokens">3,600</b><span>tokens of 12,000</span></div>
+          <div><b id="tSaved">70%</b><span>avoided</span></div>
+        </div>
+      </div>
+      <svg class="chart" id="chart" viewBox="0 0 560 230" role="img" aria-label="Tokens per occurrence over 20 occurrences, dropping to zero after promotion"></svg>
+    </div>
+  </section>
+</div>
+
+<script>
+const NS='http://www.w3.org/2000/svg';
+/* ---------- geometry ---------- */
+const NODES={
+  suite:{x:20,y:46,w:150,h:64,t:'Playwright suite',s:'RESULTS.JSON'},
+  collector:{x:215,y:46,w:150,h:64,t:'Collector',s:'FAILURE BUNDLE'},
+  classifier:{x:410,y:46,w:165,h:64,t:'Classifier',s:'HEURISTICS → LOCAL'},
+  router:{diamond:true,cx:655,cy:78,r:46,t:'Router'},
+  block:{x:760,y:22,w:150,h:34,t:'Block',s:'',lane:true,k:'bad'},
+  ticket:{x:760,y:64,w:150,h:34,t:'Ticket',lane:true,k:'warn'},
+  quar:{x:760,y:106,w:150,h:34,t:'Quarantine',lane:true,k:'warn'},
+  heal:{x:760,y:148,w:150,h:34,t:'Heal',lane:true,k:'heal'},
+  live:{x:20,y:232,w:150,h:84,t:'Failing page',s:'TRACE DOM · PROBE',k:'live'},
+  healer:{x:290,y:250,w:170,h:66,t:'Healer',s:'POM ONLY · 3× RERUN',k:'heal'},
+  reviewer:{x:505,y:250,w:160,h:66,t:'Reviewer',s:'8 GUARDRAILS'},
+  publisher:{x:710,y:250,w:150,h:66,t:'Publisher',s:'DRAFT ONLY'},
+  pr:{x:905,y:250,w:170,h:66,t:'Draft PR',s:'A HUMAN MERGES',k:'heal'},
+  human:{x:290,y:368,w:170,h:56,t:'Human',s:'ESCALATED · NO PR',k:'bad'},
+  kb:{x:905,y:374,w:170,h:60,t:'Knowledge base',s:'POSTGRES · APPEND-ONLY',k:'learn'},
+  harvester:{x:690,y:374,w:170,h:60,t:'Harvester',s:'WEEKLY · PROMOTES',k:'learn'},
+};
+const EDGES={
+  'suite-collector':['M170 78 H215'],
+  'collector-classifier':['M365 78 H410'],
+  'classifier-router':['M575 78 H609'],
+  'router-block':['M701 78 C730 78 730 39 760 39','bad'],
+  'router-ticket':['M701 78 C730 78 730 81 760 81'],
+  'router-quar':['M701 78 C730 78 730 123 760 123'],
+  'router-heal':['M701 78 C730 78 730 165 760 165','heal'],
+  'heal-healer':['M835 182 V216 H375 V250','heal'],
+  'live-collector':['M170 262 H290 V110','live'],
+  'live-healer':['M170 296 H290','live'],
+  'healer-reviewer':['M460 283 H505','heal'],
+  'reviewer-publisher':['M665 283 H710','heal'],
+  'publisher-pr':['M860 283 H905','heal'],
+  'healer-human':['M375 316 V368','bad'],
+  'pr-kb':['M990 316 V374','learn'],
+  'lanes-kb':['M835 140 V144 H1088 V404 H1075','learn'],
+  'human-kb':['M460 396 H520 V448 H990 V434','learn'],
+  'kb-harvester':['M905 404 H860','learn'],
+  'harvester-classifier':['M690 404 H482 V110','learn'],
+};
+const svg=document.getElementById('loop');
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);(parent||svg).appendChild(e);return e}
+function drawLoop(){
+  svg.innerHTML='';
+  const defs=el('defs',{});
+  [['ar','#DAD8CF']].forEach(([id,c])=>{const m=el('marker',{id,viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:6,markerHeight:6,orient:'auto-start-reverse'},defs);el('path',{d:'M0,0 L10,5 L0,10 z',fill:c},m)});
+  el('rect',{x:200,y:12,width:880,height:322,rx:14,fill:'none',stroke:'#DAD8CF','stroke-dasharray':'5 6'});
+  el('text',{x:216,y:30,class:'frame-lbl'}).textContent='ORCHESTRATOR · FSM';
+  for(const [id,[d,cls]] of Object.entries(EDGES)){
+    el('path',{d,id:'e-'+id,class:'edge '+(cls||'')+(['live-collector','live-healer'].includes(id)?' live':'')+(cls==='learn'?' learn':''),'marker-end':'url(#ar)'});
+  }
+  for(const [id,n] of Object.entries(NODES)){
+    const g=el('g',{id:'n-'+id,class:'node'+(n.lane?' lane':'')+(n.k?' k-'+n.k:'')});
+    if(n.diamond){
+      el('path',{class:'shape',d:`M${n.cx} ${n.cy-n.r} L${n.cx+n.r} ${n.cy} L${n.cx} ${n.cy+n.r} L${n.cx-n.r} ${n.cy} Z`},g);
+      const t=el('text',{x:n.cx,y:n.cy+5,'text-anchor':'middle',class:'t'},g);t.textContent=n.t;
+    }else{
+      el('rect',{x:n.x,y:n.y,width:n.w,height:n.h,rx:n.lane?17:10},g);
+      if(n.lane){const t=el('text',{x:n.x+n.w/2,y:n.y+22,'text-anchor':'middle',class:'t'},g);t.textContent=n.t}
+      else{
+        const t=el('text',{x:n.x+14,y:n.y+28,class:'t'},g);t.textContent=n.t;
+        const s=el('text',{x:n.x+14,y:n.y+48,class:'s'},g);s.textContent=n.s;
+        if(id==='live'){const s2=el('text',{x:n.x+14,y:n.y+68,class:'s'},g);s2.textContent='LIVE URL AS FALLBACK'}
+      }
+    }
+  }
+  const lbl=[[920,43,'REAL REGRESSION'],[920,85,'ENVIRONMENT · DATA'],[920,127,'TIMING FLAKE'],[920,169,'LOCATOR DRIFT']];
+  lbl.forEach(([x,y,t])=>{const e=el('text',{x,y,class:'frame-lbl'});e.textContent=t});
+  pulse=el('circle',{r:6,class:'pulse',cx:-20,cy:-20});
+}
+let pulse;
+
+/* ---------- FSM ---------- */
+const FSM=['INGESTED','CLASSIFYING','ROUTED','HEALING','QUARANTINED','TICKETED','BLOCKED','REVIEWING','PUBLISHING','PERSISTED','DONE','HUMAN_ESCALATED','ABORTED_KILLED'];
+const fsmBox=document.getElementById('fsm');
+FSM.forEach(s=>{const c=document.createElement('span');c.className='st'+(s==='ABORTED_KILLED'||s==='BLOCKED'?' term-bad':'')+(s==='HUMAN_ESCALATED'||s==='QUARANTINED'||s==='TICKETED'?' term-warn':'');c.id='f-'+s;c.textContent=s;fsmBox.appendChild(c)});
+
+/* ---------- content helpers ---------- */
+const T=(head,rows)=>`<div class="tbl"><table><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>typeof c==='object'?`<td class="${c.c}">${c.v}</td>`:`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+const ok=v=>({c:'ok',v}), no=v=>({c:'no',v}), na=v=>({c:'na',v});
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+/* The reviewer's own output on every real run below: seven pass, and heal-masks-a-bug is N/A on a
+   third-party site, because there is no product build to revert and rerun against. */
+const GUARDS=[['kill-switch','Kill switch still off'],['append-only-audit','Provenance present: model, prompt hash, inputs'],['auto-pr-only','Draft PR only, never a commit or merge'],['diff-cap','Diff ≤ 20 lines'],['test-deletion-ban','No test or spec removed'],['assertion-strength','No weakened assertion (toBe→toContain, exact→regex, longer timeout, removed expect)'],['repeated-fix','Not the 4th fix of this locator in 30 days']];
+const guards=(note)=>T(['guardrail','checks','result'],[...GUARDS.map(([g,d])=>[`<code>${g}</code>`,d,ok('✓ pass')]),['<code>heal-masks-a-bug</code>','The fix does not hide a product bug',na('⊘ N/A: third-party live site, no revertable baseline')]])+`<p class="foot">Reviewer output: <code>approved=true</code>.${note?' '+note:''}</p>`;
+const msg=(test,err)=>`<pre class="err">${esc(test)}\n\n${esc(err)}</pre>`;
+const ingest=(test,err,anno)=>({node:'suite',fsm:'INGESTED',chip:['Collector input',''],title:'A test fails',
+  body:`<p>The suite run writes a standard Playwright <code>results.json</code>. The loop reads it from the outside, so the suite needs no changes to be healed. This is the real error from the run.</p>${msg(test,err)}${anno?`<p class="foot">${anno}</p>`:''}`,
+  log:`Failure ingested: ${test}`});
+const heur=(rule,hit,extra)=>({node:'classifier',edge:'collector-classifier',fsm:'CLASSIFYING',chip:['stage 1 · heuristics',''],title:'Classified by the heuristics',
+  body:`${T(['bucket','score','rule','evidence'],[['locator-drift',ok('0.70'),`<code>${rule}</code>`,`<code>${esc(hit)}</code>`]])}<p>0.70 is below the 0.85 floor, so with the live model on (<code>SHL_AGENT_ENABLED</code>) Stage 2 would be asked to confirm. These runs had it off (<code>source=heuristic</code>). The external-suite host goes on to heal any locator-drift verdict, and the 3× rerun and the reviewer are what keep a wrong guess out.</p>${extra||''}`,
+  log:`Heuristics: locator-drift 0.70 (${rule}), no model call`});
+const route={node:'router',edge:'classifier-router',fsm:'ROUTED',chip:['route',''],title:'Routed to the heal lane',body:'<p>Locator drift is the only bucket that goes to the Healer. Every other bucket ends at quarantine, a ticket or a block.</p>',log:'Router → heal'};
+const lane={node:'heal',edge:'router-heal',fsm:'ROUTED',chip:['heal lane','heal'],title:'Heal lane',body:'<p>The token budget (50,000 per attempt) is debited before healing starts. None of the heals below used a model, so none was spent.</p>',log:'Heal lane, budget 50,000'};
+const benchEnd=(drift,got,ms)=>({node:'publisher',edge:'reviewer-publisher',fsm:'PUBLISHING',chip:['heal bench',''],title:'Scored by the heal bench',
+  body:`<p>The bench runs the loop with publishing off. It restores the POM after every rerun and scores the result against the drift catalog instead of opening a PR.</p>${T(['check','result'],[['POM file = catalog entry',ok('✓')],['outcome',ok('healed')],['new locator',`<code>${esc(got)}</code>`],['matches catalog <code>healedSelector</code>',ok('✓')],['time',`${ms} s`]])}<p class="foot">Run of 29 Nov 2026: <code>pnpm exec tsx scripts/heal-bench.ts</code>, drift <code>${drift}</code>.</p>`,
+  log:`Bench: healed right (${ms}s)`,end:'DONE'});
+
+/* ---------- scenarios: all from real runs on 29 Nov 2026 ---------- */
+const S={};
+
+S['nav-about']={name:'nav-about',tag:'Injected drift · data-*',color:'var(--clay)',sub:'data-nav-item "about" renamed to "info"',
+ steps:[
+  ingest('navigation.spec.ts › navigates between the main pages via the nav bar',"TimeoutError: locator.click: Timeout 15000ms exceeded.\nCall log:\n  - waiting for locator('nav').first().locator('[data-nav-item=\"about\"]')",'The suite ran with <code>DRIFT=nav-about</code>: its injector renamed the hook in the live DOM. The POM was not touched.'),
+  {node:'live',edge:'live-collector',fsm:'INGESTED',chip:['failing page','live'],title:'Chain probe on the failing page',
+   body:`<p>The page is rebuilt from the failing attempt's Playwright trace, so the probe counts each prefix of the chained locator against exactly what the test saw. The first prefix with zero matches is the part that broke.</p>${T(['prefix','matches'],[[`<code>locator('nav')</code>`,ok('1')],[`<code>.first()</code>`,ok('1')],[`<code>.locator('[data-nav-item="about"]')</code>`,no('0 ← broke here')]])}<p class="foot">Probe result <code>[1,1,0]</code>. Static attribution, which reads the error text alone, scored 21/27 on the bench; the probe scored 27/27.</p>`,
+   log:'Chain probe [1,1,0]: [data-nav-item="about"] broke'},
+  {node:'collector',edge:'live-collector',fsm:'INGESTED',chip:['FailureBundle',''],title:'Collector builds the bundle',
+   body:`${T(['field','value'],[['testId','<code>navigation.spec.ts › navigates between the main pages via the nav bar</code>'],['broken locator','<code>[data-nav-item="about"]</code> (probe)'],['POM target','<code>src/components/nav.component.ts › item</code>, a selector template'],['retries / rerunPassed','0 / false'],['console errors · network failures','none (read from the trace)']])}`,
+   log:'FailureBundle built'},
+  heur('locator-timeout','nav','<p class="foot">The heuristic\'s own evidence names <code>nav</code>, the wrong segment. The probe is what got the attribution right.</p>'),
+  route, lane,
+  {node:'live',edge:'live-healer',fsm:'HEALING',chip:['trace DOM','live'],title:'Read the hooks on the failing page',
+   body:`<p>The healer collects every <code>data-nav-item</code> value from the trace DOM and compares it with the values the POM names.</p>${T(['data-nav-item on the page','named in the POM?'],[['home',ok('yes')],['leaderboards',ok('yes')],['settings',ok('yes')],['account',ok('yes')],['info',no('no')]])}`,
+   log:'Trace DOM: data-nav-item values collected'},
+  {node:'healer',edge:'live-healer',fsm:'HEALING',chip:['candidate · DOM','heal'],title:'Healer remaps the template value',
+   body:`<p>"about" and "info" share no tokens, but <code>info</code> is the one value on the page that the POM never names. The POM builds this selector from a template, so the edit remaps the one value inside that method and leaves every other nav item alone.</p>${T(['iter','source','candidate','rerun 3×'],[['1','dom','<code>locator(\'[data-nav-item="info"]\')</code>',ok('accepted')]])}<pre class="diff"><span class="c">  item(item: NavItem): Locator {</span><span class="m">-   return this.root.locator(\`[data-nav-item="\${item}"]\`);</span><span class="p">+   return this.root.locator(\`[data-nav-item="\${item === 'about' ? 'info' : item}"]\`);</span><span class="c">  }</span></pre><p class="foot"><code>heal_98b3ca4fb7d16a53</code> · accepted=true · masksBug=false</p>`,
+   log:'iter 1 [dom] [data-nav-item="info"] → accepted',files:1},
+  {node:'reviewer',edge:'healer-reviewer',fsm:'REVIEWING',chip:['guardrails',''],title:'Reviewer checks the diff',body:guards(),log:'Reviewer: 7 pass, 1 N/A, approved'},
+  benchEnd('nav-about',`locator('[data-nav-item="info"]')`,27),
+ ]};
+
+S['about-heading-text']={name:'about-heading-text',tag:'Injected drift · text',color:'var(--clay)',sub:'heading copy reworded',
+ steps:[
+  ingest('pages.spec.ts › the about page shows its sections',"Error: expect(locator).toBeVisible() failed\n\nLocator: locator('#pageAbout').getByText('bug report or feature request')\nExpected: visible\nTimeout: 10000ms\nError: element(s) not found",'<code>DRIFT=about-heading-text</code> rewrote the heading to "bug report / feature request".'),
+  {node:'live',edge:'live-collector',fsm:'INGESTED',chip:['failing page','live'],title:'Chain probe on the failing page',body:T(['prefix','matches'],[[`<code>locator('#pageAbout')</code>`,ok('1')],[`<code>.getByText('bug report or feature request')</code>`,no('0 ← broke here')]])+'<p class="foot">Probe result <code>[1,0]</code>. The page container is fine; only the copy changed.</p>',log:'Chain probe [1,0]: getByText broke'},
+  {node:'collector',edge:'live-collector',fsm:'INGESTED',chip:['FailureBundle',''],title:'Collector builds the bundle',body:T(['field','value'],[['broken locator',"<code>getByText('bug report or feature request')</code>"],['POM target','<code>src/pages/about.page.ts › bugReportHeading</code>']]),log:'FailureBundle built'},
+  heur('locator-timeout','#pageAbout'),
+  route, lane,
+  {node:'live',edge:'live-healer',fsm:'HEALING',chip:['trace DOM','live'],title:'Compare the text on the failing page',body:`<p>For a <code>getByText</code> locator the healer compares the old copy with each element's own text on the failing page, word by word.</p>${T(['text on the page','similar?'],[['bug report / feature request',ok('same words, one changed')]])}`,log:'Trace DOM: closest text found'},
+  {node:'healer',edge:'live-healer',fsm:'HEALING',chip:['candidate · DOM','heal'],title:'Healer proposes the new copy',body:`${T(['iter','source','candidate','rerun 3×'],[['1','dom',"<code>getByText('bug report / feature request')</code>",ok('accepted')]])}<pre class="diff"><span class="c">  get bugReportHeading(): Locator {</span><span class="m">-   return this.root.getByText('bug report or feature request');</span><span class="p">+   return this.root.getByText('bug report / feature request');</span><span class="c">  }</span></pre><p class="foot"><code>heal_85d43bde063312bf</code> · accepted=true · masksBug=false</p>`,log:"iter 1 [dom] getByText('bug report / feature request') → accepted",files:1},
+  {node:'reviewer',edge:'healer-reviewer',fsm:'REVIEWING',chip:['guardrails',''],title:'Reviewer checks the diff',body:guards('A changed text locator is not a weakened assertion: it is still an exact getByText.'),log:'Reviewer: 7 pass, 1 N/A, approved'},
+  benchEnd('about-heading-text',"getByText('bug report / feature request')",25),
+ ]};
+
+S['result-stat']={name:'result stat',tag:'Real drift · live site',color:'var(--blue)',sub:'.group.wpm .bottom became label-addressed containers',
+ steps:[
+  ingest('typing-test.spec.ts › completing a 10-word test shows results with valid stats',"TimeoutError: locator.innerText: Timeout 15000ms exceeded.\nCall log:\n  - waiting for locator('#result').locator('.group.wpm .bottom').first()",'No drift injected. monkeytype.com changed this itself: the result stats are now <code>[data-ui-element="resultStat"]</code> containers told apart by their label text.'),
+  {node:'live',edge:'live-collector',fsm:'INGESTED',chip:['failing page','live'],title:'Why the trace matters here',body:`<p>The result panel only exists after a test is typed out. Reloading the URL shows a fresh typing test, so the earlier version of the loop never saw this page and could not heal it. The trace's last DOM snapshot is the result screen at the moment of failure.</p>${T(['prefix','matches on the trace page'],[[`<code>locator('#result')</code>`,ok('1')],[`<code>.locator('.group.wpm .bottom')</code>`,no('0 ← broke here')],[`<code>.first()</code>`,na('0')]])}<p class="foot">Probe result <code>[1,0,0]</code>.</p>`,log:'Chain probe [1,0,0] on the trace page'},
+  {node:'collector',edge:'live-collector',fsm:'INGESTED',chip:['FailureBundle',''],title:'Collector builds the bundle',body:T(['field','value'],[['broken locator','<code>.group.wpm .bottom</code>'],['POM target','<code>src/components/result.component.ts › stat</code>, a selector template'],['console errors','one, about localStorage access, which no rule treats as a crash']]),log:'FailureBundle built'},
+  heur('locator-timeout','#result'),
+  route, lane,
+  {node:'live',edge:'live-healer',fsm:'HEALING',chip:['trace DOM','live'],title:'No hook was renamed: the shape changed',body:`<p>No class on the page resembles <code>wpm</code> or <code>bottom</code>, so a rename search finds nothing. Instead the healer looks for a container whose visible label is the old class token, and the value element inside it.</p>${T(['container','label','value element'],[['<code>[data-ui-element="resultStat"]</code>','wpm',"<code>[data-ui-element=\"resultStatValue\"]</code>"],['<code>[data-ui-element="resultStat"]</code>','acc',na('same shape')],['<code>[data-ui-element="resultStat"]</code>','raw',na('same shape')]])}`,log:'Trace DOM: label-anchored container found'},
+  {node:'healer',edge:'live-healer',fsm:'HEALING',chip:['candidate · DOM','heal'],title:'Healer rewrites the template',body:`<p>The POM addresses every stat through one template, so the rewrite keeps <code>\${group}</code> as the label. The same edit fixes wpm, acc and raw.</p>${T(['iter','source','candidate','rerun 3×'],[['1','dom','<code>[data-ui-element="resultStat"]:has(:text-is("wpm")) [data-ui-element="resultStatValue"]</code>',ok('accepted')]])}<pre class="diff"><span class="c">  private stat(group: string): Locator {</span><span class="m">-   return this.root.locator(\`.group.\${group} .bottom\`).first();</span><span class="p">+   return this.root</span><span class="p">+     .locator(\`[data-ui-element="resultStat"]:has(:text-is("\${group}")) [data-ui-element="resultStatValue"]\`)</span><span class="p">+     .first();</span><span class="c">  }</span></pre><p class="foot"><code>heal_7f146ac375763875</code>. The line breaks are prettier's, applied before merge.</p>`,log:'iter 1 [dom] label-anchored resultStat → accepted',files:1},
+  {node:'reviewer',edge:'healer-reviewer',fsm:'REVIEWING',chip:['guardrails',''],title:'Reviewer checks the diff',body:guards(),log:'Reviewer: 7 pass, 1 N/A, approved'},
+  {node:'publisher',edge:'reviewer-publisher',fsm:'PUBLISHING',chip:['draft PR',''],title:'Publisher commits to a fresh branch',body:`<p>Fix branch <code>claude/heal/stat-locator-drift</code>, one file. The publisher writes a PR artifact and never merges.</p>`,log:'Fix branch claude/heal/stat-locator-drift'},
+  {node:'pr',edge:'publisher-pr',fsm:'PUBLISHING',chip:['human','heal'],title:'Reviewed and merged by a person',body:'<div class="outcome good"><span>✓</span><span><b>Healed and merged.</b> The heal is commit <code>e9cce4e</code> in playwright-e2e PR #2. With it and the restart heal, the suite passes 11/11 against live monkeytype.com.</span></div>',log:'Merged in playwright-e2e #2',end:'DONE'},
+ ]};
+
+S['restart']={name:'restart button',tag:'Real drift · live site',color:'var(--blue)',sub:'#restartTestButton no longer exists',
+ steps:[
+  ingest('typing-test.spec.ts › the restart button resets the test back to the start',"TimeoutError: locator.click: Timeout 15000ms exceeded.\nCall log:\n  - waiting for locator('#restartTestButton')",'No drift injected. monkeytype.com dropped the id; the button is now found by its role and name.'),
+  {node:'live',edge:'live-collector',fsm:'INGESTED',chip:['failing page','live'],title:'Chain probe on the failing page',body:T(['prefix','matches'],[[`<code>locator('#restartTestButton')</code>`,no('0 ← broke here')]])+'<p class="foot">Probe result <code>[0]</code>.</p>',log:'Chain probe [0]: #restartTestButton broke'},
+  {node:'collector',edge:'live-collector',fsm:'INGESTED',chip:['FailureBundle',''],title:'Collector builds the bundle',body:T(['field','value'],[['broken locator','<code>#restartTestButton</code>'],['POM target','<code>src/pages/test.page.ts › restartButton</code>']]),log:'FailureBundle built'},
+  heur('locator-timeout','#restartTestButton'),
+  route, lane,
+  {node:'kb',fsm:'HEALING',chip:['knowledge base','learn'],title:'The knowledge base already knows the fix',body:`<p>An earlier heal of this same locator is in the knowledge base. The healer tries the proven fix first, before any DOM search or model call.</p>${T(['source','finding'],[['knowledge base',"<code>getByRole('button', { name: 'Restart Test' })</code>"],['opencode',na('not needed')]])}`,log:'KB: proven fix for #restartTestButton'},
+  {node:'healer',edge:'heal-healer',fsm:'HEALING',chip:['candidate · KB','learn'],title:'Healer reuses the proven fix',body:`${T(['iter','source','candidate','rerun 3×'],[['1','kb',"<code>getByRole('button', { name: 'Restart Test' })</code>",ok('accepted')]])}<pre class="diff"><span class="c">  get restartButton(): Locator {</span><span class="m">-   return this.page.locator('#restartTestButton');</span><span class="p">+   return this.page.getByRole('button', { name: 'Restart Test' });</span><span class="c">  }</span></pre><p class="foot"><code>heal_a76e97c1684f2567</code> · no model call. This is the compounding loop below, on a real failure.</p>`,log:"iter 1 [kb] getByRole('button', Restart Test) → accepted",files:1},
+  {node:'reviewer',edge:'healer-reviewer',fsm:'REVIEWING',chip:['guardrails',''],title:'Reviewer checks the diff',body:guards(),log:'Reviewer: 7 pass, 1 N/A, approved'},
+  {node:'publisher',edge:'reviewer-publisher',fsm:'PUBLISHING',chip:['draft PR',''],title:'Publisher commits to a fresh branch',body:'<p>A branch named <code>claude/heal/restart-locator-drift</code> already existed, so the publisher cut <code>claude/heal/restart-locator-drift-a76e97c1</code> instead. Before this fix the publish step failed on a name clash.</p>',log:'Fix branch claude/heal/restart-locator-drift-a76e97c1'},
+  {node:'pr',edge:'publisher-pr',fsm:'PUBLISHING',chip:['human','heal'],title:'Reviewed and merged by a person',body:'<div class="outcome good"><span>✓</span><span><b>Healed and merged.</b> The restart test passes against live monkeytype.com again.</span></div>',log:'Merged in playwright-e2e',end:'DONE'},
+ ]};
+
+S['about-removed']={name:'about-removed',tag:'Negative control',color:'var(--red)',sub:'#pageAbout deleted outright',
+ steps:[
+  ingest('navigation.spec.ts › navigates between the main pages via the nav bar',"TimeoutError: locator.waitFor: Timeout 15000ms exceeded.\nCall log:\n  - waiting for locator('#pageAbout') to be visible",'<code>DRIFT=about-removed</code>, kind <code>remove</code>. There is no correct heal: the element really is gone.'),
+  {node:'live',edge:'live-collector',fsm:'INGESTED',chip:['failing page','live'],title:'Chain probe on the failing page',body:T(['prefix','matches'],[[`<code>locator('#pageAbout')</code>`,no('0 ← broke here')]])+'<p class="foot">Probe result <code>[0]</code>, the same as for a rename.</p>',log:'Chain probe [0]: #pageAbout broke'},
+  {node:'collector',edge:'live-collector',fsm:'INGESTED',chip:['FailureBundle',''],title:'Collector builds the bundle',body:'<p>Same symptoms as a rename. From the failure alone, nothing at this stage can tell the two apart, which is why remove controls are kept out of the GATE 1 corpus.</p>',log:'FailureBundle built'},
+  heur('locator-timeout','#pageAbout'),
+  route, lane,
+  {node:'live',edge:'live-healer',fsm:'HEALING',chip:['trace DOM','live'],title:'Nothing on the page replaces it',body:'<p>No id on the failing page is similar to <code>pageAbout</code>, no value is left unexplained by the POM, and no text or label matches. The DOM source proposes nothing, and the knowledge base has no fix for a deleted element.</p>',log:'Trace DOM: 0 candidates'},
+  {node:'healer',edge:'live-healer',fsm:'HEALING',chip:['no candidates','bad'],title:'The healer refuses',body:`<div class="outcome bad"><span>✕</span><span><b>no-heal: no candidates.</b> No file is changed and no branch is cut. Pointing the locator at some other element would hide a missing page, the bug the heal-masks-a-bug rule exists for.</span></div><p class="foot"><code>heal_b0b69553cf36d337</code> · accepted=false · 13 s.</p>`,log:'accepted=false, no candidates'},
+  {node:'human',edge:'healer-human',fsm:'HUMAN_ESCALATED',chip:['handed back','bad'],title:'Left for a person',body:'<p>The failure stays red with its evidence: the probe result and the empty candidate search.</p><p class="foot">Bench: 4/4 remove controls refused (about, config bar, restart, nav about).</p>',log:'Refused: 4/4 controls on the bench',end:'DONE'},
+ ]};
+
+S['flake']={name:'timing flake',tag:'Harvested · GATE 1',color:'var(--amber)',sub:'word list loads late, passes on retry',
+ steps:[
+  ingest('test-config.spec.ts › time mode exposes its duration options',"TimeoutError: locator.waitFor: Timeout 15000ms exceeded.\nCall log:\n  - waiting for locator('#words').locator('.word').first() to be visible",'Fault <code>slow-words</code> (a <code>PAGE_HOOK</code> module) delays the word list. Only attempts that failed and then passed on retry are kept.'),
+  {node:'collector',edge:'suite-collector',fsm:'INGESTED',chip:['FailureBundle',''],title:'Collector builds the bundle',body:T(['field','value'],[['retries','1'],['rerunPassed',ok('true')],['network (trace)','<code>GET /languages/english.json</code>: no response before the timeout']]),log:'FailureBundle: passed on retry'},
+  {node:'classifier',edge:'collector-classifier',fsm:'CLASSIFYING',chip:['stage 1 · heuristics',''],title:'Classified as a timing flake',body:T(['bucket','score','rule','evidence'],[['timing-flake',ok('0.90'),'<code>rerun-passed</code>','isolated rerun passed']])+'<p class="foot">At or above 0.85, so no model is asked. The selector looks broken, but a pass on retry says it was timing.</p>',log:'Heuristics: timing-flake 0.90'},
+  {node:'router',edge:'classifier-router',fsm:'ROUTED',chip:['route',''],title:'Routed to quarantine',body:'<p>Flakes are quarantined and tracked. The Healer never sees them.</p>',log:'Router → quarantine'},
+  {node:'quar',edge:'router-quar',fsm:'QUARANTINED',chip:['quarantine','warn'],title:'Quarantined',body:'<div class="outcome warn"><span>!</span><span><b>Quarantined.</b> The test keeps running but stops blocking the build until someone fixes the timing.</span></div><p class="foot">GATE 1: 5 harvested timing-flake fixtures; the bucket scores precision 1.00.</p>',log:'QUARANTINED',end:'DONE'},
+ ]};
+
+S['regression']={name:'real regression',tag:'Harvested · GATE 1',color:'var(--red)',sub:'the app renders 24 words, not 25',
+ steps:[
+  ingest('test-config.spec.ts › selecting words mode and an amount renders that many words',"Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: 25\nReceived: 24\n\nCall Log:\n- Timeout 10000ms exceeded while waiting on the predicate",'Fault <code>words-off-by-one</code> drops one word from the list: a product bug, and the test is right.'),
+  {node:'collector',edge:'suite-collector',fsm:'INGESTED',chip:['FailureBundle',''],title:'Collector builds the bundle',body:T(['field','value'],[['rerunPassed',no('false')],['broken locator','none: the elements were found'],['console errors · network failures','none']]),log:'FailureBundle: value mismatch'},
+  {node:'classifier',edge:'collector-classifier',fsm:'CLASSIFYING',chip:['stage 1 · heuristics',''],title:'Classified as a real regression',body:`${T(['bucket','score','rule','evidence'],[['real-regression',ok('0.75'),'<code>value-mismatch</code>','<code>expect(received).toBe(expected)</code>, Expected 25 / Received 24']])}<p>The assertion found what it looked for and got the wrong value, so nothing points at a locator. 0.75 is below the floor: with the live model on, Stage 2 would confirm it, with the spec and POM pre-loaded from <code>SHL_SUITE_DIR</code>.</p>`,log:'Heuristics: real-regression 0.75 (value-mismatch)'},
+  {node:'router',edge:'classifier-router',fsm:'ROUTED',chip:['route',''],title:'Routed to block',body:'<p>A real regression must never reach the Healer. Changing the test would hide the bug.</p>',log:'Router → block'},
+  {node:'block',edge:'router-block',fsm:'BLOCKED',chip:['block','bad'],title:'Build blocked',body:'<div class="outcome bad"><span>✕</span><span><b>Blocked.</b> The build fails and a person investigates the app.</span></div><p class="foot">GATE 1: 4 harvested real-regression fixtures, one per fault (page title, restart does nothing, numbers broken, off by one); precision 1.00.</p>',log:'BLOCKED',end:'DONE'},
+ ]};
+
+S['env']={name:'environment',tag:'Harvested · GATE 1',color:'var(--amber)',sub:'the word list returns 503',
+ steps:[
+  ingest('navigation.spec.ts › navigates between the main pages via the nav bar',"TimeoutError: locator.waitFor: Timeout 15000ms exceeded.\nCall log:\n  - waiting for locator('#words').locator('.word').first() to be visible",'Fault <code>words-503</code> answers the word-list request with a 503. The error text alone looks just like a broken locator.'),
+  {node:'collector',edge:'suite-collector',fsm:'INGESTED',chip:['FailureBundle',''],title:'The trace tells the real story',body:`<p>The collector reads diagnostics from the trace, scoped to the app's own origin, so the third-party noise on the live page is left out.</p>${T(['field','value'],[['network failure','<code>GET https://monkeytype.com/languages/english.json → 503</code>'],['page errors','<code>503 Service Unavailable</code>, <code>Could not fetch configuration</code>']])}`,log:'FailureBundle: 503 on english.json'},
+  {node:'classifier',edge:'collector-classifier',fsm:'CLASSIFYING',chip:['stage 1 · heuristics',''],title:'Classified as environment',body:T(['bucket','score','rule','evidence'],[['environment',ok('0.80'),'<code>resource-fetch</code>','<code>503 https://monkeytype.com/languages/english.json</code>']])+'<p class="foot">Without the trace diagnostics this failure would have read as locator drift.</p>',log:'Heuristics: environment 0.80 (resource-fetch)'},
+  {node:'router',edge:'classifier-router',fsm:'ROUTED',chip:['route',''],title:'Routed to a ticket',body:'<p>Environment and data failures become tickets for whoever owns the infrastructure or the fixtures.</p>',log:'Router → ticket'},
+  {node:'ticket',edge:'router-ticket',fsm:'TICKETED',chip:['ticket','warn'],title:'Ticket filed',body:'<div class="outcome warn"><span>!</span><span><b>Ticketed.</b> No code changes.</span></div><p class="foot">GATE 1: 10 harvested environment fixtures (the 503 and an unreachable base URL); precision 1.00.</p>',log:'TICKETED',end:'DONE'},
+ ]};
+
+S['data']={name:'bad data',tag:'Harvested · GATE 1',color:'var(--amber)',sub:'the word list fails its integrity check',
+ steps:[
+  ingest('smoke.spec.ts › the cookie consent modal does not block the test',"TimeoutError: locator.waitFor: Timeout 15000ms exceeded.\nCall log:\n  - waiting for locator('#words').locator('.word').first() to be visible",'Fault <code>words-tampered</code> serves a word list that no longer matches its checksum.'),
+  {node:'collector',edge:'suite-collector',fsm:'INGESTED',chip:['FailureBundle',''],title:'Collector builds the bundle',body:T(['field','value'],[['page errors (trace)','<code>Integrity check failed. Try refreshing the page. If this error persists, please contact support.</code>'],['network failures','none: the request returned 200']]),log:'FailureBundle: app crashed on its data'},
+  {node:'classifier',edge:'collector-classifier',fsm:'CLASSIFYING',chip:['stage 1 · heuristics',''],title:'Classified as data',body:T(['bucket','score','rule','evidence'],[['data',ok('0.85'),'<code>data-processing-crash</code>','Integrity check failed…']])+'<p class="foot">The app received its data and could not use it: a data problem, not the network and not a locator.</p>',log:'Heuristics: data 0.85 (data-processing-crash)'},
+  {node:'router',edge:'classifier-router',fsm:'ROUTED',chip:['route',''],title:'Routed to a ticket',body:'<p>Bad fixtures or bad upstream data go to their owner as a ticket.</p>',log:'Router → ticket'},
+  {node:'ticket',edge:'router-ticket',fsm:'TICKETED',chip:['ticket','warn'],title:'Ticket filed',body:'<div class="outcome warn"><span>!</span><span><b>Ticketed.</b> No code changes.</span></div><p class="foot">GATE 1: 5 harvested data fixtures; precision 1.00.</p>',log:'TICKETED',end:'DONE'},
+ ]};
+
+const ORDER=['nav-about','about-heading-text','result-stat','restart','about-removed','flake','regression','env','data'];
+
+/* ---------- rail ---------- */
+const rail=document.getElementById('rail');
+ORDER.forEach(k=>{const s=S[k];const b=document.createElement('button');b.className='scn';b.type='button';b.id='scn-'+k;b.setAttribute('aria-pressed','false');
+  b.innerHTML=`<span class="tag"><span class="dot" style="background:${s.color}"></span>${s.tag}</span><b>${s.name}</b><span class="sub">${s.sub}</span>`;
+  b.onclick=()=>select(k);rail.appendChild(b)});
+
+/* ---------- player ---------- */
+let cur='nav-about', idx=-1, timer=null, playing=false, meters={local:0,cloud:0,files:0};
+const $=id=>document.getElementById(id);
+function speed(){return parseFloat($('speedSel').value)}
+function stepsFor(){
+  if(!$('kill').checked) return S[cur].steps;
+  const first=S[cur].steps[0];
+  return [first,{node:'suite',fsm:'ABORTED_KILLED',chip:['kill switch','bad'],title:'Stopped by the kill switch',body:'<div class="outcome bad"><span>■</span><span><b>ABORTED_KILLED.</b> The FSM checks the kill switch on every transition. It stops here before any model call, database write or file edit. It takes effect within 30 seconds of being set.</span></div>',log:'Kill switch: aborted before CLASSIFYING',end:null,killed:true}];
+}
+function select(k){cur=k;ORDER.forEach(o=>$('scn-'+o).setAttribute('aria-pressed',o===k?'true':'false'));try{localStorage.setItem('heal-loop-scn',k)}catch(e){}reset()}
+function reset(){
+  stop();idx=-1;meters={local:0,cloud:0,files:0};renderMeters();
+  drawLoop();svg.classList.remove('killed');
+  FSM.forEach(s=>$('f-'+s).className=$('f-'+s).className.replace(/ ?(on|done)/g,''));
+  $('trace').innerHTML='';$('traceCount').textContent='0 steps';
+  $('evTitle').textContent=S[cur].name;$('evChip').className='chip';$('evChip').textContent=S[cur].tag;
+  $('evBody').innerHTML=`<p>${S[cur].sub}. Press Play to send this failure through the loop, or Step to go one stage at a time.</p>`;
+  $('play').textContent='▶ Play';$('step').disabled=false;$('play').disabled=false;
+}
+function renderMeters(){$('mLocal').textContent=meters.local;$('mCloud').textContent=meters.cloud;$('mFiles').textContent=meters.files}
+function setFsm(state,end){
+  FSM.forEach(s=>{const c=$('f-'+s);if(c.classList.contains('on')){c.classList.remove('on');c.classList.add('done')}});
+  $('f-'+state).classList.add('on');
+  if(end){$('f-'+state).classList.remove('on');$('f-'+state).classList.add('done');$('f-'+end).classList.add('on')}
+}
+function animatePulse(edgeId,cb){
+  const p=edgeId&&document.getElementById('e-'+edgeId);
+  if(!p||matchMedia('(prefers-reduced-motion: reduce)').matches){cb();return}
+  const len=p.getTotalLength(),dur=700/speed(),t0=performance.now();
+  const col=getComputedStyle(p).stroke;pulse.style.fill=col;
+  (function f(t){const k=Math.min(1,(t-t0)/dur);const pt=p.getPointAtLength(len*k);pulse.setAttribute('cx',pt.x);pulse.setAttribute('cy',pt.y);if(k<1)requestAnimationFrame(f);else{pulse.setAttribute('cx',-20);cb()}})(t0);
+}
+function advance(done){
+  const steps=stepsFor();
+  if(idx>=steps.length-1){done&&done();return}
+  idx++;const st=steps[idx];
+  if(st.edge) {const e=$('e-'+st.edge);e&&e.classList.add('lit')}
+  $('step').disabled=true;
+  animatePulse(st.edge,()=>{
+    document.querySelectorAll('.node.active').forEach(n=>{n.classList.remove('active');n.classList.add('visited')});
+    const n=$('n-'+st.node);n.classList.add('active');n.classList.remove('visited');
+    if(st.killed)svg.classList.add('killed');
+    setFsm(st.fsm,st.end);
+    meters.local+=st.local||0;meters.cloud+=st.cloud||0;meters.files+=st.files||0;renderMeters();
+    $('evTitle').textContent=st.title;$('evChip').className='chip '+(st.chip[1]||'');$('evChip').textContent=st.chip[0];$('evBody').innerHTML=st.body;
+    document.querySelectorAll('.trace li.cur').forEach(l=>l.classList.remove('cur'));
+    const li=document.createElement('li');li.className='cur';li.innerHTML=`<span class="n">${String(idx+1).padStart(2,'0')}</span><span><span class="stage">${st.fsm}${st.end?' → '+st.end:''}</span>${st.log}</span>`;
+    $('trace').appendChild(li);li.scrollIntoView({block:'nearest'});$('traceCount').textContent=(idx+1)+' steps';
+    const last=idx>=steps.length-1;
+    $('step').disabled=last;
+    if(last){stop();$('play').textContent='↺ Replay'}
+    done&&done();
+  });
+}
+function stop(){playing=false;clearTimeout(timer);if($('play').textContent.startsWith('❚❚'))$('play').textContent='▶ Play'}
+function loopPlay(){if(!playing)return;advance(()=>{if(playing&&idx<stepsFor().length-1)timer=setTimeout(loopPlay,1100/speed())})}
+$('play').onclick=()=>{
+  if($('play').textContent.startsWith('↺')){reset()}
+  if(playing){stop();$('step').disabled=idx>=stepsFor().length-1;return}
+  playing=true;$('play').textContent='❚❚ Pause';loopPlay();
+};
+$('step').onclick=()=>{stop();advance()};
+$('reset').onclick=reset;
+$('kill').onchange=reset;
+
+/* ---------- compounding chart ---------- */
+const chart=$('chart');
+function drawChart(){
+  const p=+$('promo').value;$('promoVal').textContent=p;
+  const calls=p, tok=calls*600;$('tCalls').textContent=calls;$('tTokens').textContent=tok.toLocaleString('en-US');$('tSaved').textContent=Math.round((1-calls/20)*100)+'%';
+  chart.innerHTML='';
+  const L=44,R=548,Tp=18,B=186,w=(R-L)/20;
+  const y=v=>B-(v/600)*(B-Tp);
+  [0,200,400,600].forEach(v=>{el('line',{x1:L,x2:R,y1:y(v),y2:y(v),stroke:'#EFEDE5','stroke-width':1},chart);const t=el('text',{x:L-8,y:y(v)+3,'text-anchor':'end'},chart);t.textContent=v});
+  for(let i=1;i<=20;i++){
+    const before=i<=p, v=before?600:0, x=L+(i-1)*w+3;
+    if(before) el('rect',{x,y:y(v),width:w-6,height:B-y(v),rx:3,fill:'#2E7D72'},chart);
+    else el('rect',{x,y:B-3,width:w-6,height:3,rx:1.5,fill:'#5E7A3C'},chart);
+    if(i===1||i===10||i===20){const t=el('text',{x:x+(w-6)/2,y:B+16,'text-anchor':'middle'},chart);t.textContent=i}
+  }
+  const px=L+p*w;
+  if(p<20){el('line',{x1:px,x2:px,y1:Tp-6,y2:B,stroke:'#5E7A3C','stroke-width':1.5,'stroke-dasharray':'4 4'},chart);
+    const t=el('text',{x:Math.min(px+6,R-130),y:Tp+6},chart);t.textContent='HARVESTER PROMOTES';t.style.fill='#5E7A3C';
+    const t2=el('text',{x:Math.min(px+6,R-130),y:Tp+20},chart);t2.textContent='0 tokens from here on';}
+  const ax=el('text',{x:L,y:B+34},chart);ax.textContent='OCCURRENCE OF THE SAME DRIFT CLASS →';
+  const yl=el('text',{x:L,y:10},chart);yl.textContent='TOKENS PER OCCURRENCE';
+}
+$('promo').oninput=drawChart;drawChart();
+
+/* ---------- boot ---------- */
+let start='nav-about';try{const s=localStorage.getItem('heal-loop-scn');if(s&&S[s])start=s}catch(e){}
+select(start);
+/* open in a filled state: show the first few stages already run */
+for(let i=0;i<4;i++){const steps=stepsFor();idx++;const st=steps[idx];if(st.edge)$('e-'+st.edge).classList.add('lit');
+  document.querySelectorAll('.node.active').forEach(n=>{n.classList.remove('active');n.classList.add('visited')});$('n-'+st.node).classList.add('active');setFsm(st.fsm,st.end);
+  $('evTitle').textContent=st.title;$('evChip').className='chip '+(st.chip[1]||'');$('evChip').textContent=st.chip[0];$('evBody').innerHTML=st.body;
+  document.querySelectorAll('.trace li.cur').forEach(l=>l.classList.remove('cur'));
+  const li=document.createElement('li');li.className='cur';li.innerHTML=`<span class="n">${String(idx+1).padStart(2,'0')}</span><span><span class="stage">${st.fsm}</span>${st.log}</span>`;$('trace').appendChild(li);$('traceCount').textContent=(idx+1)+' steps';}
+</script>
+
+</body></html>

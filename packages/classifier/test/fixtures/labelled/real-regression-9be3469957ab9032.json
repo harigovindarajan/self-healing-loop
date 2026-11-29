@@ -1,0 +1,23 @@
+{
+  "trueBucket": "real-regression",
+  "harvest": {
+    "condition": "restart-noop"
+  },
+  "bundle": {
+    "failureId": "fx-restart-noop-0",
+    "testId": "typing-test.spec.ts > the restart button resets the test back to the start",
+    "specFile": "typing-test.spec.ts",
+    "title": "the restart button resets the test back to the start",
+    "status": "failed",
+    "error": {
+      "message": "Error: expect(locator).toHaveAttribute(expected) failed\n\nLocator:  locator('#words').locator('.word.active')\nExpected: \"0\"\nReceived: \"2\"\nTimeout:  10000ms\n\nCall log:\n  - Expect \"toHaveAttribute\" with timeout 10000ms\n  - waiting for locator('#words').locator('.word.active')\n    24 × locator resolved to <div dir=\"ltr\" data-ui-active=\"\" data-wordindex=\"2\" data-ui-element=\"word\" data-ui-state=\"untyped\" class=\"word active [unicode-bidi:bidi-override]\">…</div>\n       - unexpected value \"2\"\n"
+    },
+    "failedLocator": "#words",
+    "retries": 0,
+    "rerunPassed": false,
+    "consoleErrors": [],
+    "networkFailures": [],
+    "artifacts": {},
+    "createdAt": "2026-11-29T00:00:00.000Z"
+  }
+}

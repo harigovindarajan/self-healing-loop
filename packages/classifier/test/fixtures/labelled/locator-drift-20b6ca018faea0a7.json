@@ -1,0 +1,23 @@
+{
+  "trueBucket": "locator-drift",
+  "harvest": {
+    "condition": "drift-restart-role"
+  },
+  "bundle": {
+    "failureId": "fx-drift-restart-role-0",
+    "testId": "typing-test.spec.ts > the restart button resets the test back to the start",
+    "specFile": "typing-test.spec.ts",
+    "title": "the restart button resets the test back to the start",
+    "status": "failed",
+    "error": {
+      "message": "TimeoutError: locator.click: Timeout 15000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: 'Restart Test' })\n"
+    },
+    "failedLocator": "getByRole('button', { name: 'Restart Test' })",
+    "retries": 0,
+    "rerunPassed": false,
+    "consoleErrors": [],
+    "networkFailures": [],
+    "artifacts": {},
+    "createdAt": "2026-11-29T00:00:00.000Z"
+  }
+}

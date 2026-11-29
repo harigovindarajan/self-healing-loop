@@ -1,0 +1,17 @@
+{
+  "trueBucket": "locator-drift",
+  "bundle": {
+    "failureId": "fx-loc",
+    "testId": "settings.spec.ts > toggling punctuation persists across a reload",
+    "specFile": "settings.spec.ts",
+    "title": "toggling punctuation persists across a reload",
+    "status": "timedOut",
+    "error": { "message": "Timeout 5000ms exceeded.\nwaiting for getByRole('button', { name: 'punctuation' })" },
+    "failedLocator": "getByRole('button', { name: 'punctuation' })",
+    "retries": 0,
+    "consoleErrors": [],
+    "networkFailures": [],
+    "artifacts": {},
+    "createdAt": "2026-01-01T00:00:00.000Z"
+  }
+}

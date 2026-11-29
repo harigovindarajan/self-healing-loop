@@ -1,0 +1,23 @@
+{
+  "trueBucket": "locator-drift",
+  "harvest": {
+    "condition": "drift-page-about"
+  },
+  "bundle": {
+    "failureId": "fx-drift-page-about-1",
+    "testId": "navigation.spec.ts > deep-linking directly to /about renders the about page",
+    "specFile": "navigation.spec.ts",
+    "title": "deep-linking directly to /about renders the about page",
+    "status": "failed",
+    "error": {
+      "message": "TimeoutError: locator.waitFor: Timeout 15000ms exceeded.\nCall log:\n  - waiting for locator('#pageAbout') to be visible\n"
+    },
+    "failedLocator": "#pageAbout",
+    "retries": 0,
+    "rerunPassed": false,
+    "consoleErrors": [],
+    "networkFailures": [],
+    "artifacts": {},
+    "createdAt": "2026-11-29T00:00:00.000Z"
+  }
+}

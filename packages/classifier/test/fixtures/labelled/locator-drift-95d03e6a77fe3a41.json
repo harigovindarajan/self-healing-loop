@@ -1,0 +1,23 @@
+{
+  "trueBucket": "locator-drift",
+  "harvest": {
+    "condition": "drift-about-heading-text"
+  },
+  "bundle": {
+    "failureId": "fx-drift-about-heading-text-0",
+    "testId": "pages.spec.ts > the about page shows its sections",
+    "specFile": "pages.spec.ts",
+    "title": "the about page shows its sections",
+    "status": "failed",
+    "error": {
+      "message": "Error: expect(locator).toBeVisible() failed\n\nLocator: locator('#pageAbout').getByText('bug report or feature request')\nExpected: visible\nTimeout: 10000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" with timeout 10000ms\n  - waiting for locator('#pageAbout').getByText('bug report or feature request')\n"
+    },
+    "failedLocator": "#pageAbout",
+    "retries": 0,
+    "rerunPassed": false,
+    "consoleErrors": [],
+    "networkFailures": [],
+    "artifacts": {},
+    "createdAt": "2026-11-29T00:00:00.000Z"
+  }
+}

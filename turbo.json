@@ -1,0 +1,23 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "tasks": {
+    "build": {
+      "dependsOn": ["//#lint:boundaries", "^build"],
+      "outputs": ["dist/**"]
+    },
+    "//#lint:boundaries": {
+      "inputs": [
+        ".dependency-cruiser.cjs",
+        "tsconfig.base.json",
+        "packages/*/src/**"
+      ],
+      "outputs": []
+    },
+    "test": {
+      "dependsOn": ["^build"]
+    },
+    "migrate": {
+      "cache": false
+    }
+  }
+}

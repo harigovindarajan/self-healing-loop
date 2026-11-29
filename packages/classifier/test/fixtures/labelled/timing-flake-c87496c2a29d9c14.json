@@ -1,0 +1,31 @@
+{
+  "trueBucket": "timing-flake",
+  "harvest": {
+    "condition": "slow-words"
+  },
+  "bundle": {
+    "failureId": "fx-slow-words-2",
+    "testId": "smoke.spec.ts > the cookie consent modal does not block the test",
+    "specFile": "smoke.spec.ts",
+    "title": "the cookie consent modal does not block the test",
+    "status": "failed",
+    "error": {
+      "message": "TimeoutError: locator.waitFor: Timeout 15000ms exceeded.\nCall log:\n  - waiting for locator('#words').locator('.word').first() to be visible\n"
+    },
+    "failedLocator": "#words",
+    "retries": 1,
+    "rerunPassed": true,
+    "consoleErrors": [
+      "Could not fetch configuration: undefined"
+    ],
+    "networkFailures": [
+      {
+        "url": "https://monkeytype.com/languages/english.json",
+        "method": "GET",
+        "status": null
+      }
+    ],
+    "artifacts": {},
+    "createdAt": "2026-11-29T00:00:00.000Z"
+  }
+}

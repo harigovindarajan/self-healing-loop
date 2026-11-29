@@ -1,0 +1,23 @@
+{
+  "trueBucket": "locator-drift",
+  "harvest": {
+    "condition": "drift-settings-group-id"
+  },
+  "bundle": {
+    "failureId": "fx-drift-settings-group-id-0",
+    "testId": "pages.spec.ts > the settings page lists the behavior group and quick restart",
+    "specFile": "pages.spec.ts",
+    "title": "the settings page lists the behavior group and quick restart",
+    "status": "failed",
+    "error": {
+      "message": "Error: expect(locator).toBeVisible() failed\n\nLocator: locator('div.pageSettings').locator('#group_behavior')\nExpected: visible\nTimeout: 10000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" with timeout 10000ms\n  - waiting for locator('div.pageSettings').locator('#group_behavior')\n"
+    },
+    "failedLocator": "div.pageSettings",
+    "retries": 0,
+    "rerunPassed": false,
+    "consoleErrors": [],
+    "networkFailures": [],
+    "artifacts": {},
+    "createdAt": "2026-11-29T00:00:00.000Z"
+  }
+}

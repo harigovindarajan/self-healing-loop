@@ -1,0 +1,23 @@
+{
+  "trueBucket": "locator-drift",
+  "harvest": {
+    "condition": "drift-nav-about"
+  },
+  "bundle": {
+    "failureId": "fx-drift-nav-about-0",
+    "testId": "navigation.spec.ts > navigates between the main pages via the nav bar",
+    "specFile": "navigation.spec.ts",
+    "title": "navigates between the main pages via the nav bar",
+    "status": "failed",
+    "error": {
+      "message": "TimeoutError: locator.click: Timeout 15000ms exceeded.\nCall log:\n  - waiting for locator('nav').first().locator('[data-nav-item=\"about\"]')\n"
+    },
+    "failedLocator": "nav",
+    "retries": 0,
+    "rerunPassed": false,
+    "consoleErrors": [],
+    "networkFailures": [],
+    "artifacts": {},
+    "createdAt": "2026-11-29T00:00:00.000Z"
+  }
+}

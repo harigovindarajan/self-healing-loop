@@ -1,0 +1,23 @@
+{
+  "trueBucket": "locator-drift",
+  "harvest": {
+    "condition": "drift-settings-page-class"
+  },
+  "bundle": {
+    "failureId": "fx-drift-settings-page-class-0",
+    "testId": "navigation.spec.ts > navigates between the main pages via the nav bar",
+    "specFile": "navigation.spec.ts",
+    "title": "navigates between the main pages via the nav bar",
+    "status": "failed",
+    "error": {
+      "message": "Error: expect(locator).toBeVisible() failed\n\nLocator: locator('div.pageSettings')\nExpected: visible\nTimeout: 10000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" with timeout 10000ms\n  - waiting for locator('div.pageSettings')\n"
+    },
+    "failedLocator": "div.pageSettings",
+    "retries": 0,
+    "rerunPassed": false,
+    "consoleErrors": [],
+    "networkFailures": [],
+    "artifacts": {},
+    "createdAt": "2026-11-29T00:00:00.000Z"
+  }
+}

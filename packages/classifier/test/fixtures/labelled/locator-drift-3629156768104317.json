@@ -1,0 +1,23 @@
+{
+  "trueBucket": "locator-drift",
+  "harvest": {
+    "condition": "drift-settings-page-class"
+  },
+  "bundle": {
+    "failureId": "fx-drift-settings-page-class-1",
+    "testId": "pages.spec.ts > the settings page lists the behavior group and quick restart",
+    "specFile": "pages.spec.ts",
+    "title": "the settings page lists the behavior group and quick restart",
+    "status": "failed",
+    "error": {
+      "message": "TimeoutError: locator.waitFor: Timeout 15000ms exceeded.\nCall log:\n  - waiting for locator('div.pageSettings') to be visible\n"
+    },
+    "failedLocator": "div.pageSettings",
+    "retries": 0,
+    "rerunPassed": false,
+    "consoleErrors": [],
+    "networkFailures": [],
+    "artifacts": {},
+    "createdAt": "2026-11-29T00:00:00.000Z"
+  }
+}

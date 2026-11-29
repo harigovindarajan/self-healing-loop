@@ -1,0 +1,26 @@
+{
+  "trueBucket": "data",
+  "harvest": {
+    "condition": "words-tampered"
+  },
+  "bundle": {
+    "failureId": "fx-words-tampered-0",
+    "testId": "navigation.spec.ts > navigates between the main pages via the nav bar",
+    "specFile": "navigation.spec.ts",
+    "title": "navigates between the main pages via the nav bar",
+    "status": "failed",
+    "error": {
+      "message": "TimeoutError: locator.waitFor: Timeout 15000ms exceeded.\nCall log:\n  - waiting for locator('#words').locator('.word').first() to be visible\n"
+    },
+    "failedLocator": "#words",
+    "retries": 0,
+    "rerunPassed": false,
+    "consoleErrors": [
+      "Integrity check failed. Try refreshing the page. If this error persists, please contact support.",
+      "Could not fetch configuration: undefined"
+    ],
+    "networkFailures": [],
+    "artifacts": {},
+    "createdAt": "2026-11-29T00:00:00.000Z"
+  }
+}

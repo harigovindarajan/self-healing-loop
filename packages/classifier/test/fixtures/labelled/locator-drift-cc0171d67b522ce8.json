@@ -1,0 +1,25 @@
+{
+  "trueBucket": "locator-drift",
+  "harvest": {
+    "condition": "live-drift"
+  },
+  "bundle": {
+    "failureId": "fx-live-drift-0",
+    "testId": "typing-test.spec.ts > completing a 10-word test shows results with valid stats",
+    "specFile": "typing-test.spec.ts",
+    "title": "completing a 10-word test shows results with valid stats",
+    "status": "failed",
+    "error": {
+      "message": "TimeoutError: locator.innerText: Timeout 15000ms exceeded.\nCall log:\n  - waiting for locator('#result').locator('.group.wpm .bottom').first()\n"
+    },
+    "failedLocator": "#result",
+    "retries": 0,
+    "rerunPassed": false,
+    "consoleErrors": [
+      "Failed to read the 'localStorage' property from 'Window': Access is denied for this document."
+    ],
+    "networkFailures": [],
+    "artifacts": {},
+    "createdAt": "2026-11-29T00:00:00.000Z"
+  }
+}

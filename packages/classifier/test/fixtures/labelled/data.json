@@ -1,0 +1,17 @@
+{
+  "trueBucket": "data",
+  "bundle": {
+    "failureId": "fx-data",
+    "testId": "typing.spec.ts > renders the word list",
+    "specFile": "typing.spec.ts",
+    "title": "renders the word list",
+    "status": "timedOut",
+    "error": { "message": "Timeout 5000ms exceeded.\nwaiting for locator('#words .word') to be visible" },
+    "failedLocator": "locator('#words .word')",
+    "retries": 0,
+    "consoleErrors": ["TypeError: Cannot read properties of undefined (reading 'split') at getNextWord (http://127.0.0.1:3000/ts/test/words-generator.ts)"],
+    "networkFailures": [],
+    "artifacts": {},
+    "createdAt": "2026-01-01T00:00:00.000Z"
+  }
+}
