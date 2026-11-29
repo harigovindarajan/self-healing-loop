@@ -16,6 +16,8 @@ This repo is the **framework** — it runs *against* an external Playwright suit
 app under test. The reference suite is `monkeytype-e2e` (a sibling repo that tests live
 monkeytype.com); the loop ingests its standard Playwright `results.json`.
 
+> Not affiliated with or endorsed by Monkeytype. monkeytype.com is used only as a public test target.
+
 ![self-healing-loop architecture](docs/architecture.png)
 
 <sub>Source: [`docs/architecture.html`](docs/architecture.html), a single-file page with the inline SVG.</sub>
@@ -55,6 +57,11 @@ pnpm build           # tsc per package (boundary lint runs first)
 ```
 
 ## Running the live loop
+
+> **Be gentle with live sites.** The live loop, `heal-bench.ts` and `harvest-corpus.ts` drive a real
+> website. Run one live loop at a time, with at most 4 workers, and respect the target site's terms
+> of use. Heavy parallel runs against monkeytype.com have triggered its rate limiting. The package
+> tests and `demo:compound` are offline and never contact a site.
 
 1. **Bring your own Postgres 16** (no Docker is shipped). Create the database, then point the loop at
    it and apply migrations:
