@@ -483,7 +483,7 @@ function speed(){return parseFloat($('speedSel').value)}
 function stepsFor(){
   if(!$('kill').checked) return S[cur].steps;
   const first=S[cur].steps[0];
-  return [first,{node:'suite',fsm:'ABORTED_KILLED',chip:['kill switch','bad'],title:'Stopped by the kill switch',body:'<div class="outcome bad"><span>■</span><span><b>ABORTED_KILLED.</b> The FSM checks the kill switch on every transition. It stops here before any model call, database write or file edit. It takes effect within 30 seconds of being set.</span></div>',log:'Kill switch: aborted before CLASSIFYING',end:null,killed:true}];
+  return [first,{node:'suite',fsm:'ABORTED_KILLED',chip:['kill switch','bad'],title:'Stopped by the kill switch',body:'<div class="outcome bad"><span>■</span><span><b>ABORTED_KILLED.</b> The FSM checks the kill switch on every transition. It stops here before any model call, database write or file edit. A step already running, such as a 3× rerun, finishes first; the switch takes effect at the next transition.</span></div>',log:'Kill switch: aborted before CLASSIFYING',end:null,killed:true}];
 }
 function select(k){cur=k;ORDER.forEach(o=>$('scn-'+o).setAttribute('aria-pressed',o===k?'true':'false'));try{localStorage.setItem('heal-loop-scn',k)}catch(e){}reset()}
 function reset(){

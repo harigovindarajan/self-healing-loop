@@ -201,7 +201,7 @@ heuristics disagree. Each line also has an empty `humanLabel`. Fill it in with t
 labelled lines can grow the GATE 1 corpus. Run the suite with retries enabled (e.g.
 `--retries=1`) so flakes are detectable.
 
-**Kill switch:** `PLAYWRIGHT_AGENTS_DISABLE=1` aborts the loop at the next transition (< 30 s).
+**Kill switch:** `PLAYWRIGHT_AGENTS_DISABLE=1` aborts the loop at the next transition, before any model call, DB write or file edit. A step already running (such as the 3× rerun) finishes first. The DB-backed flag is a hook only: no table stores it yet.
 
 ## Requirements
 

@@ -97,7 +97,9 @@ The loop's fixes go through a reviewer with rules that cannot be switched off:
 - **Repeated fixes are flagged.** If the same locator needs fixing more than three times in 30
   days, a person is asked to look at the underlying cause.
 - **Everything is recorded** in a log that cannot be edited afterwards.
-- **There is an off switch** that stops everything within 30 seconds.
+- **There is an off switch.** Once it is set, the loop stops before its next step: before any
+  AI call, file edit or proposed change. A step already under way, such as a fix being re-run,
+  finishes first.
 
 ## How we know it works
 
@@ -162,7 +164,7 @@ Nothing changes until they do.
 
 **Harvester**: the weekly job that turns fixes that keep working into rules.
 
-**Kill switch**: the off switch that stops the loop immediately.
+**Kill switch**: the off switch. The loop stops before its next step once it is set.
 
 **GATE 1**: the accuracy check the sorting step must pass before the loop is trusted to act.
 

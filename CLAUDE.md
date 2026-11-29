@@ -100,7 +100,7 @@ suggest · <0.6 human. **GATE 1** (`test/gate1.test.ts`): precision ≥0.90 on l
   `toBe→toContain`, exact→regex, timeout inflation, removed `expect()`). This is the most damaging
   failure mode.
 - ≤20-line diff cap · test-deletion ban · repeated-fix detector (>3 in 30d → ticket+block) ·
-  heal-masks-a-bug detector · append-only immutable audit trail · kill switch propagates <30s.
+  heal-masks-a-bug detector · append-only immutable audit trail · kill switch (env flag, read at every FSM transition; the DB flag is an unwired hook, and the <30s propagation target is not yet implemented or tested).
 
 ### Database (`@shl/db`) — bring your own Postgres
 
