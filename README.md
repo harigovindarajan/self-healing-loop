@@ -208,6 +208,10 @@ labelled lines can grow the GATE 1 corpus. Run the suite with retries enabled (e
 Node ≥ 24, pnpm 10. Healed PRs are always drafts — a human merges. See `CLAUDE.md` for the
 architecture and the layering rules.
 
+Optional, for Claude Code users: the hooks in `.claude/settings.json` call the
+[graphify](https://github.com/Graphify-Labs/graphify) CLI. Install it with `uv tool install graphifyy`
+(the package name has a double "y"), then build the local graph with `graphify extract . --code-only`.
+
 ## License
 
 [MIT](LICENSE) © 2026 Hari Govindarajan. Contributions welcome: see [CONTRIBUTING.md](CONTRIBUTING.md).
