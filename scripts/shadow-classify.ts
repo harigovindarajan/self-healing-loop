@@ -10,6 +10,7 @@
 //   --force-model     also ask the model about failures the heuristics already settle (≥ floor), so
 //                     every row carries a heuristic AND a model verdict to compare
 //   --db              also upsert each verdict into the KB's `classifications` table (shadow_only=true)
+//   --summary-json FILE  also write the run's counts as one JSON object (for CI and dashboards)
 //
 // Production semantics: the verdict that counts is classifyStage2's, with the heuristic floor, the
 // human floor and the heuristic fallback on any model error. Model calls run one at a time, which
@@ -19,7 +20,7 @@
 //
 // Reads .env: SHL_CLASSIFIER_MODEL + SHL_LOCAL_* for the model, SHL_SUITE_DIR / SHL_E2E_DIR for the
 // spec + POM pre-load, SHL_LOOP_DATABASE_URL for --db.
-import { appendFileSync, mkdirSync, readFileSync } from "node:fs";
+import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { BUCKETS, type AgentClient, type Bucket, type FailureBundle } from "@shl/core";
@@ -113,6 +114,37 @@ function percentile(sorted: number[], p: number): number {
 const ms = (n: number) => (Number.isNaN(n) ? "—" : `${Math.round(n)}ms`);
 const pct = (n: number, d: number) => (d === 0 ? "—" : `${Math.round((100 * n) / d)}%`);
 
+/** The run's counts, as `--summary-json` writes them and the closing line prints them. */
+export interface ShadowStats {
+  failures: number;
+  verdicts: Record<Bucket, number>;
+  source: { heuristic: number; model: number };
+  humanReview: number;
+  modelCalls: number;
+  modelErrors: number;
+  passedOnRetry: number;
+}
+
+export function shadowStats(rows: ShadowRow[]): ShadowStats {
+  const count = (pred: (r: ShadowRow) => boolean) => rows.filter(pred).length;
+  const calls = rows.flatMap((r) => (r.model ? [r.model] : []));
+  return {
+    failures: rows.length,
+    verdicts: Object.fromEntries(BUCKETS.map((b) => [b, count((r) => r.verdict.bucket === b)])) as Record<Bucket, number>,
+    source: { heuristic: count((r) => r.verdict.source === "heuristic"), model: count((r) => r.verdict.source === "agent") },
+    humanReview: count((r) => r.verdict.route === "human"),
+    modelCalls: calls.length,
+    modelErrors: calls.filter((c) => c.error).length,
+    passedOnRetry: count((r) => r.rerunPassed),
+  };
+}
+
+/** One greppable line that ends every run, e.g. `SHADOW 4 failures | locator-drift 1 | timing-flake 1 | human 0 | model errors 0/0`. */
+export function summaryLine(s: ShadowStats): string {
+  const buckets = BUCKETS.filter((b) => s.verdicts[b] > 0).map((b) => `${b} ${s.verdicts[b]}`);
+  return ["SHADOW " + `${s.failures} failures`, ...buckets, `human ${s.humanReview}`, `model errors ${s.modelErrors}/${s.modelCalls}`].join(" | ");
+}
+
 export function summarize(rows: ShadowRow[]): string {
   const lines: string[] = [];
   const count = (pred: (r: ShadowRow) => boolean) => rows.filter(pred).length;
@@ -165,6 +197,7 @@ async function main(): Promise<void> {
       "heuristic-only": { type: "boolean", default: false },
       "force-model": { type: "boolean", default: false },
       db: { type: "boolean", default: false },
+      "summary-json": { type: "string" },
     },
   });
   const heuristicOnly = values["heuristic-only"];
@@ -264,6 +297,14 @@ async function main(): Promise<void> {
   console.log(summarize(rows));
   console.log(`\nwrote ${rows.length} rows to ${outPath}${values.db ? " and the classifications table" : ""}`);
   console.log("label a row by setting its humanLabel to the true bucket; labelled rows can seed the GATE 1 corpus.");
+  const stats = shadowStats(rows);
+  if (values["summary-json"]) {
+    const jsonPath = resolve(values["summary-json"]);
+    mkdirSync(dirname(jsonPath), { recursive: true });
+    writeFileSync(jsonPath, `${JSON.stringify({ ...stats, complete: rows.length === found.length, out: outPath }, null, 2)}\n`);
+    console.log(`wrote the summary to ${jsonPath}`);
+  }
+  console.log(`\n${summaryLine(stats)}`);
 }
 
 // Run only when executed directly, so tests can import summarize() without starting a run.

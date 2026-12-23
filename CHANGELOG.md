@@ -3,6 +3,13 @@
 All notable changes to **self-healing-loop** are documented here.
 This project follows [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`.
 
+## [Unreleased]
+
+- **Shadow mode ends with one line.** `shadow-classify.ts` now finishes with a single greppable
+  tally (`SHADOW 4 failures | locator-drift 1 | … | human 0 | model errors 0/0`), and
+  `--summary-json FILE` writes the same counts as JSON, so CI can track a run without parsing the
+  human summary.
+
 ## [0.1.0] — 2026-11-29
 
 First public release: a self-healing loop for Playwright/TypeScript suites that classifies every

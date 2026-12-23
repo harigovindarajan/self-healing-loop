@@ -192,12 +192,15 @@ pnpm exec tsx scripts/shadow-classify.ts /path/to/results.json   # or set SHL_E2
 #   --force-model      also ask the model where the heuristics already decided, to compare the two
 #   --db               also upsert each verdict into `classifications` (shadow_only = true)
 #   --limit N          only the first N failures
+#   --summary-json FILE  also write the run's counts as one JSON object (for CI and dashboards)
 ```
 
 Each failure becomes one JSONL line in `shadow/` (gitignored). The line holds the heuristic verdict,
 the production verdict and its source, the model's answer, latency or error, and whether a retry
 passed. The run ends with a summary: bucket counts, model p50/p95, error rate, and where the model and
-heuristics disagree. Each line also has an empty `humanLabel`. Fill it in with the true bucket, and
+heuristics disagree. The very last line is a single greppable tally, for example
+`SHADOW 4 failures | locator-drift 1 | timing-flake 1 | real-regression 1 | data 1 | human 0 | model errors 0/0`,
+and `--summary-json` writes the same counts to a file. Each line also has an empty `humanLabel`. Fill it in with the true bucket, and
 labelled lines can grow the GATE 1 corpus. Run the suite with retries enabled (e.g.
 `--retries=1`) so flakes are detectable.
 

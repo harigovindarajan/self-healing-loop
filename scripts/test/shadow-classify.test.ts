@@ -7,7 +7,7 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { findFailure, findFailures, toBundle } from "../real-suite.js";
-import { summarize, type ShadowRow } from "../shadow-classify.js";
+import { shadowStats, summarize, summaryLine, type ShadowRow } from "../shadow-classify.js";
 
 const SAMPLE = join(import.meta.dirname, "fixtures", "results.sample.json");
 const report = () => JSON.parse(readFileSync(SAMPLE, "utf8"));
@@ -77,13 +77,47 @@ test("summarize: verdict counts, model latency/errors, and heuristic-vs-model di
   assert.match(out, /1 {2}environment → data/);
 });
 
+test("shadowStats + summaryLine: every bucket counted, one greppable line, empty buckets left out", () => {
+  const row = (bucket: ShadowRow["verdict"]["bucket"], extra: Partial<ShadowRow> = {}): ShadowRow => ({
+    failureId: "x",
+    testId: "t",
+    projectName: null,
+    status: "failed",
+    retries: 0,
+    rerunPassed: false,
+    failedLocator: null,
+    error: "",
+    heuristic: { bucket, confidence: 0.9, rule: "r" },
+    verdict: { bucket, confidence: 0.9, source: "heuristic", route: null },
+    model: null,
+    humanLabel: null,
+    ...extra,
+  });
+  const stats = shadowStats([
+    row("locator-drift"),
+    row("locator-drift", { model: { bucket: "locator-drift", ms: 900 }, verdict: { bucket: "locator-drift", confidence: 0.7, source: "agent", route: "human" } }),
+    row("timing-flake", { rerunPassed: true, model: { ms: 100, error: "boom" } }),
+  ]);
+  assert.deepEqual(stats, {
+    failures: 3,
+    verdicts: { "locator-drift": 2, "timing-flake": 1, "real-regression": 0, environment: 0, data: 0 },
+    source: { heuristic: 2, model: 1 },
+    humanReview: 1,
+    modelCalls: 2,
+    modelErrors: 1,
+    passedOnRetry: 1,
+  });
+  assert.equal(summaryLine(stats), "SHADOW 3 failures | locator-drift 2 | timing-flake 1 | human 1 | model errors 1/2");
+  assert.equal(summaryLine(shadowStats([])), "SHADOW 0 failures | human 0 | model errors 0/0");
+});
+
 test("end to end, heuristic only: classifies every failure into JSONL, no model or server needed", () => {
   const dir = mkdtempSync(join(tmpdir(), "shl-shadow-"));
   try {
     const out = join(dir, "run.jsonl");
     const stdout = execFileSync(
       process.execPath,
-      ["--import", "tsx", join(import.meta.dirname, "..", "shadow-classify.ts"), SAMPLE, "--heuristic-only", "--out", out],
+      ["--import", "tsx", join(import.meta.dirname, "..", "shadow-classify.ts"), SAMPLE, "--heuristic-only", "--out", out, "--summary-json", join(dir, "summary.json")],
       { encoding: "utf8", env: { ...process.env, PLAYWRIGHT_AGENTS_DISABLE: "" } },
     );
     const rows = readFileSync(out, "utf8").trim().split("\n").map((l) => JSON.parse(l) as ShadowRow);
@@ -92,6 +126,11 @@ test("end to end, heuristic only: classifies every failure into JSONL, no model 
     assert.equal(rows[0]!.verdict.bucket, "locator-drift");
     assert.equal(rows[1]!.verdict.bucket, "timing-flake"); // passed on retry
     assert.match(stdout, /SHADOW SUMMARY/);
+    assert.match(stdout.trimEnd().split("\n").at(-1)!, /^SHADOW 4 failures \| locator-drift 1 \| timing-flake 1 \| .*\| model errors 0\/0$/);
+    const summary = JSON.parse(readFileSync(join(dir, "summary.json"), "utf8"));
+    assert.equal(summary.failures, 4);
+    assert.equal(summary.complete, true);
+    assert.equal(summary.out, out);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
